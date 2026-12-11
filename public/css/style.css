@@ -618,10 +618,10 @@ body {
     display: none !important;
   }
   .fp-hands {
-    height: 40% !important;
+    height: 42% !important;
   }
   .controls {
-    bottom: 34% !important;
+    bottom: 38% !important;
     padding: 0.5rem 0.7rem !important;
   }
   .side-label {
@@ -1460,212 +1460,447 @@ body {
   }
 }
 
-/* —— Real photo hands: idle grip → wind-up → snap toss → release —— */
+/* —— 3D articulated hands: idle grip → wind-up → snap → open release —— */
 .fp-hands {
+  --skin: #7a4a30;
+  --skin-mid: #8f5a3c;
+  --skin-lit: #b07852;
+  --skin-deep: #5a3422;
+  --nail: #c9a08a;
+  --sleeve: #1a2744;
+  --sleeve-hi: #2a3d5c;
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 44%;
+  height: 46%;
   z-index: 18;
   pointer-events: none;
   overflow: visible;
-  perspective: 700px;
+  perspective: 900px;
+  perspective-origin: 50% 80%;
 }
 
-.photo-arm {
+.hand3d {
   position: absolute;
-  bottom: 0;
-  width: 54%;
+  bottom: -2%;
+  width: 46%;
   height: 100%;
-  transform-origin: 50% 100%;
-  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+  transform-style: preserve-3d;
+  transform-origin: 50% 110%;
+  filter: drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
 }
 
 .arm-left {
-  left: -2%;
-  animation: photo-idle-l 2.5s ease-in-out infinite;
+  left: 1%;
+  animation: h3-idle-l 2.6s ease-in-out infinite;
 }
-
 .arm-right {
-  right: -2%;
-  animation: photo-idle-r 2.5s ease-in-out infinite;
-  animation-delay: -1.2s;
+  right: 1%;
+  animation: h3-idle-r 2.6s ease-in-out infinite;
+  animation-delay: -1.3s;
 }
 
-.photo-crop {
+.h3-forearm {
   position: absolute;
-  inset: 0;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    #000 52%,
-    rgba(0, 0, 0, 0.75) 76%,
-    transparent 100%
-  );
-  mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    #000 52%,
-    rgba(0, 0, 0, 0.75) 76%,
-    transparent 100%
-  );
+  left: 50%;
+  bottom: 0;
+  width: 86px;
+  height: 82%;
+  margin-left: -43px;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
 }
+.arm-left .h3-forearm { transform: rotateZ(10deg) rotateX(8deg); }
+.arm-right .h3-forearm { transform: rotateZ(-10deg) rotateX(8deg); }
 
-.hand-photo {
+.h3-sleeve {
   position: absolute;
-  top: 0;
-  height: 100%;
-  width: 200%;
-  max-width: none;
-  object-fit: cover;
-  object-position: center 18%;
-  filter: contrast(1.08) saturate(1.1) brightness(1.04);
-  transform-origin: 50% 90%;
+  left: 50%;
+  bottom: 0;
+  width: 100px;
+  height: 54%;
+  margin-left: -50px;
+  border-radius: 32px 32px 20px 20px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 28%, transparent 72%, rgba(0, 0, 0, 0.28)),
+    linear-gradient(180deg, var(--sleeve-hi), var(--sleeve));
+  box-shadow:
+    inset 0 10px 16px rgba(255, 255, 255, 0.07),
+    inset 0 -8px 14px rgba(0, 0, 0, 0.4),
+    0 8px 16px rgba(0, 0, 0, 0.4);
+  transform: translateZ(-8px);
 }
-
-.arm-left .hand-photo {
-  left: 0;
-  object-position: 18% 18%;
-}
-
-.arm-right .hand-photo {
-  right: 0;
-  left: auto;
-  object-position: 82% 18%;
-}
-
-/* Extra die marker over the photo grip (hides on release) */
-.held-die {
-  position: absolute;
-  top: 38%;
-  width: 22px;
-  height: 22px;
-  border-radius: 4px;
-  background: linear-gradient(145deg, #fff8f0, #d4c0a6);
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.8);
-  z-index: 3;
-  opacity: 0.95;
-  pointer-events: none;
-}
-
-.held-die::before,
-.held-die::after {
+.h3-sleeve::before {
   content: "";
   position: absolute;
-  width: 4px;
-  height: 4px;
+  left: 10%;
+  right: 10%;
+  top: 0;
+  height: 16px;
+  border-radius: 8px;
+  background: repeating-linear-gradient(90deg, var(--sleeve-hi) 0 7px, #152033 7px 11px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+}
+
+.h3-wrist {
+  position: absolute;
+  left: 50%;
+  top: 12%;
+  width: 58px;
+  height: 36px;
+  margin-left: -29px;
+  border-radius: 40%;
+  background: linear-gradient(180deg, var(--skin-lit), var(--skin));
+  box-shadow:
+    inset 0 2px 4px rgba(255, 210, 170, 0.25),
+    0 4px 10px rgba(0, 0, 0, 0.35);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  transform: translateZ(6px) rotateX(12deg);
+}
+
+.h3-palm {
+  position: absolute;
+  left: 50%;
+  top: -96px;
+  width: 100px;
+  height: 108px;
+  margin-left: -50px;
+  border-radius: 36% 36% 40% 40% / 28% 28% 52% 52%;
+  background:
+    radial-gradient(ellipse at 30% 25%, rgba(255, 200, 155, 0.32), transparent 48%),
+    radial-gradient(ellipse at 72% 78%, rgba(0, 0, 0, 0.25), transparent 55%),
+    linear-gradient(155deg, var(--skin-lit) 0%, var(--skin-mid) 42%, var(--skin-deep) 100%);
+  box-shadow:
+    inset 0 5px 10px rgba(255, 220, 180, 0.25),
+    inset 0 -14px 20px rgba(0, 0, 0, 0.3),
+    0 12px 24px rgba(0, 0, 0, 0.45);
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  transform: translateZ(18px) rotateX(8deg);
+  overflow: visible;
+}
+
+/* palm crease */
+.h3-palm::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 22%;
+  top: 48%;
+  height: 2px;
+  border-radius: 2px;
+  background: rgba(60, 30, 18, 0.28);
+  box-shadow: 0 14px 0 rgba(60, 30, 18, 0.18);
+}
+
+.h3-die {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  border-radius: 5px;
+  background: linear-gradient(145deg, #fff8f0, #d4c0a6);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  z-index: 6;
+  transform: translateZ(28px) rotate(-10deg);
+}
+.h3-die::before,
+.h3-die::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: #1a0a12;
 }
-.held-die::before { top: 4px; left: 4px; }
-.held-die::after { bottom: 4px; right: 4px; }
+.h3-die::before { top: 5px; left: 5px; }
+.h3-die::after { bottom: 5px; right: 5px; }
+.arm-right .h3-die { transform: translateZ(28px) rotate(10deg); }
 
-.arm-left .held-die {
-  left: 42%;
-  transform: rotate(-16deg);
-}
-.arm-right .held-die {
-  right: 42%;
-  left: auto;
-  transform: rotate(14deg);
-}
-
-.fp-hands.released .held-die {
+.fp-hands.released .h3-die {
   opacity: 0;
   transition: opacity 0.04s linear;
 }
 
-.toss-blur {
+/*
+  Digits grow UP from the far edge of the palm (toward the wall).
+  Mild curl so knuckles stay readable in FP view.
+*/
+.h3-digit {
   position: absolute;
-  left: 20%;
-  right: 20%;
-  top: 0;
-  height: 55%;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(
-    to top,
-    transparent,
-    rgba(255, 240, 210, 0.18),
-    transparent
-  );
-  mix-blend-mode: screen;
+  bottom: 76%;
+  width: 20px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  transform-origin: 50% 100%;
+  transform-style: preserve-3d;
+  z-index: 3;
+  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.45));
+}
+.h3-digit .seg {
+  display: block;
+  width: 100%;
+  flex-shrink: 0;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, rgba(40, 18, 8, 0.35) 0%, transparent 22%, rgba(255, 210, 170, 0.22) 78%, rgba(255, 220, 180, 0.12) 100%),
+    linear-gradient(180deg, var(--skin-lit), var(--skin-mid) 50%, var(--skin-deep));
+  box-shadow:
+    inset 0 2px 3px rgba(255, 220, 180, 0.35),
+    inset 0 -3px 5px rgba(0, 0, 0, 0.28),
+    3px 0 0 rgba(40, 18, 8, 0.25),
+    0 2px 3px rgba(0, 0, 0, 0.3);
+  transform-origin: 50% 100%;
+}
+.h3-digit .s1 {
+  height: 30px;
+  width: 100%;
+  border-radius: 9px 9px 11px 11px;
+}
+.h3-digit .s2 {
+  height: 24px;
+  width: 94%;
+  margin-bottom: 2px;
+  border-radius: 9px;
+  transform: rotateX(16deg);
+}
+.h3-digit .s3 {
+  height: 20px;
+  width: 88%;
+  margin-bottom: 2px;
+  border-radius: 9px 9px 11px 11px;
+  transform: rotateX(20deg);
+  position: relative;
+}
+.h3-digit .s3::after {
+  content: "";
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  top: 3px;
+  height: 7px;
+  border-radius: 40%;
+  background: var(--nail);
+  opacity: 0.85;
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25);
 }
 
-.fp-hands.throwing .toss-blur {
-  animation: toss-streak 1.55s ease-out both;
+.d1 { left: 6px;  --spread: -14deg; --curl: 24deg; transform: rotateZ(-14deg) rotateX(24deg); }
+.d2 { left: 28px; --spread: -4deg;  --curl: 30deg; transform: rotateZ(-4deg) rotateX(30deg); z-index: 4; }
+.d3 { left: 50px; --spread: 5deg;   --curl: 28deg; transform: rotateZ(5deg) rotateX(28deg); }
+.d4 { left: 72px; --spread: 14deg;  --curl: 22deg; width: 17px; transform: rotateZ(14deg) rotateX(22deg); }
+
+/* Thumb wraps the side of the die */
+.h3-thumb {
+  position: absolute;
+  width: 20px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  transform-style: preserve-3d;
+  transform-origin: 50% 100%;
+  z-index: 5;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.35));
+}
+.h3-thumb .seg {
+  display: block;
+  width: 100%;
+  border-radius: 10px;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, 0.15), transparent 40%),
+    linear-gradient(160deg, var(--skin-lit), var(--skin-deep));
+  box-shadow: inset 0 2px 3px rgba(255, 220, 180, 0.25), 0 2px 4px rgba(0, 0, 0, 0.3);
+  transform-origin: 50% 100%;
+}
+.h3-thumb .s1 { height: 28px; }
+.h3-thumb .s2 {
+  height: 22px;
+  width: 90%;
+  margin-bottom: 1px;
+  transform: rotateX(16deg);
+  position: relative;
+}
+.h3-thumb .s2::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 3px;
+  height: 7px;
+  border-radius: 40%;
+  background: var(--nail);
+  opacity: 0.8;
 }
 
-@keyframes photo-idle-l {
-  0%, 100% { transform: translateY(3%) rotate(-1.5deg) scale(1); }
-  50% { transform: translateY(-2%) rotate(1deg) scale(1.02); }
+.arm-left .h3-thumb {
+  left: -6px;
+  top: 38%;
+  transform: rotateZ(-55deg) rotateX(12deg) translateZ(12px);
 }
-@keyframes photo-idle-r {
-  0%, 100% { transform: translateY(2%) rotate(1.5deg) scale(1); }
-  50% { transform: translateY(-3%) rotate(-1deg) scale(1.02); }
+.arm-right .h3-thumb {
+  right: -6px;
+  left: auto;
+  top: 38%;
+  transform: rotateZ(55deg) rotateX(12deg) translateZ(12px);
 }
 
-/* Real street toss: pull back, whip forward, open at the top */
+/* Idle breath */
+@keyframes h3-idle-l {
+  0%, 100% { transform: translateY(2%) rotateZ(-2deg) rotateX(0); }
+  50% { transform: translateY(-3%) rotateZ(1.2deg) rotateX(-3deg); }
+}
+@keyframes h3-idle-r {
+  0%, 100% { transform: translateY(1%) rotateZ(2deg) rotateX(0); }
+  50% { transform: translateY(-4%) rotateZ(-1.2deg) rotateX(-3deg); }
+}
+
+.fp-hands:not(.throwing) .h3-digit {
+  animation: h3-grip 2.4s ease-in-out infinite;
+}
+.fp-hands:not(.throwing) .d1 { animation-delay: 0s; }
+.fp-hands:not(.throwing) .d2 { animation-delay: 0.06s; }
+.fp-hands:not(.throwing) .d3 { animation-delay: 0.12s; }
+.fp-hands:not(.throwing) .d4 { animation-delay: 0.18s; }
+
+@keyframes h3-grip {
+  0%, 100% { transform: rotateZ(var(--spread)) rotateX(var(--curl)); }
+  50% { transform: rotateZ(var(--spread)) rotateX(calc(var(--curl) + 10deg)); }
+}
+
+/* THROW: wind-up curl → whip → fingers open flat → follow-through */
 .fp-hands.throwing .arm-left,
 .fp-hands.throwing .arm-right {
   animation: none;
 }
-
 .fp-hands.throwing .arm-left {
-  animation: toss-photo-l 1.55s cubic-bezier(0.12, 0.75, 0.2, 1) both;
+  animation: h3-toss-l 1.55s cubic-bezier(0.14, 0.72, 0.18, 1) both;
 }
 .fp-hands.throwing .arm-right {
-  animation: toss-photo-r 1.55s cubic-bezier(0.12, 0.75, 0.2, 1) both;
+  animation: h3-toss-r 1.55s cubic-bezier(0.14, 0.72, 0.18, 1) both;
+}
+.fp-hands.throwing .h3-wrist {
+  animation: h3-toss-wrist 1.55s cubic-bezier(0.14, 0.72, 0.18, 1) both;
+}
+.fp-hands.throwing .h3-palm {
+  animation: h3-toss-palm 1.55s cubic-bezier(0.14, 0.72, 0.18, 1) both;
+}
+.fp-hands.throwing .h3-digit {
+  animation: h3-toss-digit 1.55s cubic-bezier(0.14, 0.8, 0.18, 1) both;
+}
+.fp-hands.throwing .h3-digit .s2 {
+  animation: h3-toss-knuckle 1.55s cubic-bezier(0.14, 0.8, 0.18, 1) both;
+}
+.fp-hands.throwing .h3-digit .s3 {
+  animation: h3-toss-tip 1.55s cubic-bezier(0.14, 0.8, 0.18, 1) both;
+}
+.fp-hands.throwing .arm-left .h3-thumb {
+  animation: h3-toss-thumb-l 1.55s cubic-bezier(0.14, 0.8, 0.18, 1) both;
+}
+.fp-hands.throwing .arm-right .h3-thumb {
+  animation: h3-toss-thumb-r 1.55s cubic-bezier(0.14, 0.8, 0.18, 1) both;
 }
 
-.fp-hands.throwing .hand-photo {
-  animation: toss-photo-warp 1.55s cubic-bezier(0.12, 0.75, 0.2, 1) both;
+@keyframes h3-toss-l {
+  0% { transform: translateY(0) rotateZ(-2deg) rotateX(0); }
+  20% { transform: translateY(30%) translateX(5%) rotateZ(12deg) rotateX(16deg) scale(0.92); }
+  28% { transform: translateY(34%) translateX(6%) rotateZ(14deg) rotateX(20deg) scale(0.9); }
+  40% { transform: translateY(-44%) translateX(-3%) rotateZ(-16deg) rotateX(-26deg) scale(1.14); }
+  55% { transform: translateY(-18%) rotateZ(-6deg) rotateX(-10deg) scale(1.04); }
+  75% { transform: translateY(5%) rotateZ(2deg) rotateX(2deg); }
+  100% { transform: translateY(0) rotateZ(-2deg) rotateX(0); }
+}
+@keyframes h3-toss-r {
+  0% { transform: translateY(0) rotateZ(2deg) rotateX(0); }
+  20% { transform: translateY(32%) translateX(-5%) rotateZ(-12deg) rotateX(16deg) scale(0.92); }
+  28% { transform: translateY(36%) translateX(-6%) rotateZ(-14deg) rotateX(20deg) scale(0.9); }
+  40% { transform: translateY(-46%) translateX(3%) rotateZ(16deg) rotateX(-26deg) scale(1.14); }
+  55% { transform: translateY(-18%) rotateZ(6deg) rotateX(-10deg) scale(1.04); }
+  75% { transform: translateY(5%) rotateZ(-2deg) rotateX(2deg); }
+  100% { transform: translateY(0) rotateZ(2deg) rotateX(0); }
+}
+@keyframes h3-toss-wrist {
+  0% { transform: translateZ(6px) rotateX(12deg); }
+  24% { transform: translateZ(4px) rotateX(32deg); }
+  40% { transform: translateZ(14px) rotateX(-28deg); }
+  58% { transform: translateZ(8px) rotateX(-6deg); }
+  100% { transform: translateZ(6px) rotateX(12deg); }
+}
+@keyframes h3-toss-palm {
+  0% { transform: translateZ(18px) rotateX(8deg); }
+  24% { transform: translateZ(12px) rotateX(28deg) scale(0.96); }
+  40% { transform: translateZ(26px) rotateX(-18deg) scale(1.06); }
+  58% { transform: translateZ(18px) rotateX(2deg); }
+  100% { transform: translateZ(18px) rotateX(8deg); }
+}
+@keyframes h3-toss-digit {
+  0% { transform: rotateZ(var(--spread)) rotateX(var(--curl)); }
+  22% { transform: rotateZ(var(--spread)) rotateX(calc(var(--curl) + 28deg)); }
+  36% { transform: rotateZ(var(--spread)) rotateX(calc(var(--curl) + 34deg)); }
+  42% { transform: rotateZ(calc(var(--spread) * 0.25)) rotateX(-6deg); } /* OPEN */
+  60% { transform: rotateZ(calc(var(--spread) * 0.5)) rotateX(8deg); }
+  100% { transform: rotateZ(var(--spread)) rotateX(var(--curl)); }
+}
+@keyframes h3-toss-knuckle {
+  0%, 36% { transform: rotateX(18deg); }
+  42% { transform: rotateX(-4deg); }
+  100% { transform: rotateX(18deg); }
+}
+@keyframes h3-toss-tip {
+  0%, 36% { transform: rotateX(22deg); }
+  42% { transform: rotateX(-2deg); }
+  100% { transform: rotateX(22deg); }
+}
+@keyframes h3-toss-thumb-l {
+  0%, 36% { transform: rotateZ(-55deg) rotateX(12deg) translateZ(12px); }
+  42% { transform: rotateZ(-18deg) rotateX(-8deg) translateZ(22px) translate(-6px, -14px); }
+  100% { transform: rotateZ(-55deg) rotateX(12deg) translateZ(12px); }
+}
+@keyframes h3-toss-thumb-r {
+  0%, 36% { transform: rotateZ(55deg) rotateX(12deg) translateZ(12px); }
+  42% { transform: rotateZ(18deg) rotateX(-8deg) translateZ(22px) translate(6px, -14px); }
+  100% { transform: rotateZ(55deg) rotateX(12deg) translateZ(12px); }
 }
 
-@keyframes toss-photo-l {
-  0% { transform: translateY(0) rotate(-1deg) scale(1); }
-  /* gather / wind-up toward body */
-  18% { transform: translateY(34%) translateX(6%) rotate(16deg) scale(0.9); }
-  26% { transform: translateY(38%) translateX(8%) rotate(18deg) scale(0.88); }
-  /* whip toward the wall */
-  40% { transform: translateY(-40%) translateX(-4%) rotate(-20deg) scale(1.14); }
-  /* follow-through open */
-  55% { transform: translateY(-22%) translateX(-2%) rotate(-10deg) scale(1.06); }
-  72% { transform: translateY(8%) rotate(2deg) scale(0.98); }
-  100% { transform: translateY(0) rotate(-1deg) scale(1); }
+.toss-blur {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  top: 0;
+  height: 50%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(to top, transparent, rgba(255, 240, 210, 0.22), transparent);
+  mix-blend-mode: screen;
 }
-
-@keyframes toss-photo-r {
-  0% { transform: translateY(0) rotate(1deg) scale(1); }
-  18% { transform: translateY(36%) translateX(-6%) rotate(-16deg) scale(0.9); }
-  26% { transform: translateY(40%) translateX(-8%) rotate(-18deg) scale(0.88); }
-  40% { transform: translateY(-42%) translateX(4%) rotate(20deg) scale(1.14); }
-  55% { transform: translateY(-22%) translateX(2%) rotate(10deg) scale(1.06); }
-  72% { transform: translateY(8%) rotate(-2deg) scale(0.98); }
-  100% { transform: translateY(0) rotate(1deg) scale(1); }
+.fp-hands.throwing .toss-blur {
+  animation: toss-streak 1.55s ease-out both;
 }
-
-@keyframes toss-photo-warp {
-  0% { filter: contrast(1.08) saturate(1.1) brightness(1.04); }
-  26% { filter: contrast(1.05) saturate(1) brightness(0.95); }
-  40% { filter: contrast(1.15) saturate(1.2) brightness(1.12) blur(0.4px); }
-  55% { filter: contrast(1.1) saturate(1.15) brightness(1.08); }
-  100% { filter: contrast(1.08) saturate(1.1) brightness(1.04); }
-}
-
 @keyframes toss-streak {
   0%, 30% { opacity: 0; transform: translateY(20%); }
-  40% { opacity: 0.9; transform: translateY(-10%); }
-  55% { opacity: 0.35; transform: translateY(-30%); }
-  100% { opacity: 0; transform: translateY(-50%); }
+  40% { opacity: 0.95; transform: translateY(-10%); }
+  55% { opacity: 0.3; transform: translateY(-35%); }
+  100% { opacity: 0; transform: translateY(-55%); }
 }
 
 @media (max-width: 860px) {
-  .fp-hands { height: 40% !important; }
-  .photo-arm { width: 58%; }
-  .held-die { width: 18px; height: 18px; top: 40%; }
+  .fp-hands { height: 44% !important; }
+  .h3-forearm { width: 74px; margin-left: -37px; }
+  .h3-sleeve { width: 86px; margin-left: -43px; }
+  .h3-palm { width: 86px; height: 94px; margin-left: -43px; top: -84px; }
+  .h3-digit { width: 15px; }
+  .d1 { left: 6px; }
+  .d2 { left: 24px; }
+  .d3 { left: 42px; }
+  .d4 { left: 60px; width: 14px; }
+  .h3-digit .s1 { height: 22px; }
+  .h3-digit .s2 { height: 18px; }
+  .h3-digit .s3 { height: 15px; }
+  .h3-die { width: 22px; height: 22px; margin-left: -11px; }
 }
 
 .die .face {
