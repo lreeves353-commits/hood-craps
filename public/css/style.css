@@ -593,28 +593,40 @@ body {
     flex-shrink: 0;
   }
   .npc {
-    width: 92px !important;
-    height: 175px !important;
+    width: 110px !important;
+    height: 210px !important;
   }
   .crowd-pass .n2,
   .crowd-dont .n2 {
-    width: 108px !important;
-    height: 200px !important;
+    width: 128px !important;
+    height: 240px !important;
   }
   .crowd-pass .n1,
-  .crowd-dont .n1 {
-    width: 98px !important;
-    height: 185px !important;
+  .crowd-dont .n1,
+  .crowd-pass .n3,
+  .crowd-dont .n3 {
+    width: 118px !important;
+    height: 220px !important;
   }
   .crowd {
-    bottom: 2% !important;
-    width: min(46%, 220px) !important;
+    bottom: 32% !important;
+    width: auto !important;
+    max-width: 42% !important;
+  }
+  .crowd-pass .n3,
+  .crowd-dont .n3 {
+    display: none !important;
   }
   .fp-hands {
-    height: 38% !important;
+    height: 32% !important;
+  }
+  .controls {
+    bottom: 28% !important;
+    padding: 0.5rem 0.7rem !important;
   }
   .side-label {
     font-size: 0.85rem !important;
+    bottom: -1.4rem !important;
   }
   .ground-circle {
     top: 34% !important;
@@ -708,6 +720,9 @@ body {
 
 .street.fp-view {
   min-height: calc(100dvh - 52px);
+  max-height: calc(100dvh - 52px);
+  height: calc(100dvh - 52px);
+  padding-bottom: 0;
 }
 
 .scene {
@@ -1057,12 +1072,13 @@ body {
   }
 }
 
-/* Realistic crowds — full-body cutouts planted on each flank */
+/* Crowds stand mid-ground on each flank — ABOVE the hands overlay */
 .crowd {
   position: absolute;
-  bottom: 1%;
-  width: min(42%, 380px);
-  z-index: 6;
+  bottom: 28%;
+  width: auto;
+  max-width: 46%;
+  z-index: 15;
   display: flex;
   align-items: flex-end;
   gap: 0;
@@ -1070,19 +1086,19 @@ body {
 }
 
 .crowd-pass {
-  left: -1%;
-  padding-left: 0.4rem;
+  left: 0;
+  padding-left: 0.15rem;
 }
 
 .crowd-dont {
-  right: -1%;
-  padding-right: 0.4rem;
+  right: 0;
+  padding-right: 0.15rem;
   flex-direction: row-reverse;
 }
 
 .side-label {
   position: absolute;
-  bottom: -0.2rem;
+  bottom: -1.35rem;
   left: 0;
   right: 0;
   text-align: center;
@@ -1105,13 +1121,14 @@ body {
 .npc {
   position: relative;
   margin: 0;
-  width: 140px;
-  height: 280px;
-  animation: npc-idle 3.4s ease-in-out infinite;
+  flex: 0 0 auto;
+  width: 150px;
+  height: 300px;
+  animation: npc-idle 2.8s ease-in-out infinite;
   transform-origin: center bottom;
   filter:
-    drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65))
-    drop-shadow(0 2px 2px rgba(0, 0, 0, 0.4));
+    drop-shadow(0 16px 20px rgba(0, 0, 0, 0.75))
+    drop-shadow(0 2px 2px rgba(0, 0, 0, 0.5));
 }
 
 /* Face the action — pass looks right, don't looks left */
@@ -1124,37 +1141,37 @@ body {
 }
 
 .crowd-pass .n1 {
-  width: 148px;
-  height: 290px;
-  margin-right: -18px;
+  width: 158px;
+  height: 310px;
+  margin-right: -28px;
   z-index: 3;
 }
 
 .crowd-pass .n2,
 .crowd-dont .n2 {
-  width: 162px;
-  height: 310px;
-  margin: 0 -22px;
-  animation-delay: 0.4s;
+  width: 176px;
+  height: 340px;
+  margin: 0 -32px;
+  animation-delay: 0.35s;
   z-index: 4;
 }
 
 .crowd-pass .n3,
 .crowd-dont .n3 {
-  width: 128px;
-  height: 255px;
-  animation-delay: 0.85s;
+  width: 138px;
+  height: 275px;
+  animation-delay: 0.7s;
   z-index: 2;
-  opacity: 0.96;
+  opacity: 0.97;
   filter:
-    drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55))
-    brightness(0.92);
+    drop-shadow(0 12px 14px rgba(0, 0, 0, 0.6))
+    brightness(0.94);
 }
 
 .crowd-dont .n1 {
-  width: 148px;
-  height: 290px;
-  margin-left: -18px;
+  width: 158px;
+  height: 310px;
+  margin-left: -28px;
   z-index: 3;
 }
 
@@ -1163,64 +1180,63 @@ body {
 }
 
 .npc img {
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: contain;
   object-position: center bottom;
   border-radius: 0;
   background: transparent;
-  -webkit-mask-image: linear-gradient(to top, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 88%, transparent 100%);
 }
 
 .npc-shadow {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: 0;
-  height: 22px;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.85), transparent 70%);
+  left: 10%;
+  right: 10%;
+  bottom: -2px;
+  height: 26px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.9), transparent 70%);
   z-index: -1;
   pointer-events: none;
-  transform: scaleY(0.55);
+  transform: scaleY(0.5);
 }
 
-/* Weight shift — planted feet, slight lean */
+/* Weight shift — planted feet, clear lean so they feel alive */
 @keyframes npc-idle {
   0%,
   100% {
-    transform: translateY(0) rotate(-0.8deg) scaleY(1);
+    transform: translateY(0) rotate(-1.2deg) scaleY(1);
   }
   50% {
-    transform: translateY(0) rotate(0.7deg) scaleY(1.01);
+    transform: translateY(-4px) rotate(1.1deg) scaleY(1.015);
   }
 }
 
 @keyframes npc-idle-r {
   0%,
   100% {
-    transform: translateY(0) rotate(0.8deg) scaleY(1);
+    transform: translateY(0) rotate(1.2deg) scaleY(1);
   }
   50% {
-    transform: translateY(0) rotate(-0.7deg) scaleY(1.01);
+    transform: translateY(-4px) rotate(-1.1deg) scaleY(1.015);
   }
 }
 
 .crowd.yelling .npc {
-  animation-duration: 0.32s;
+  animation-duration: 0.28s;
 }
 
 .crowd.yelling .n2 {
-  animation: npc-cheer 0.32s ease-in-out infinite;
+  animation: npc-cheer 0.28s ease-in-out infinite;
 }
 
 @keyframes npc-cheer {
   0%,
   100% {
-    transform: translateY(0) rotate(-1deg) scale(1);
+    transform: translateY(0) rotate(-2deg) scale(1);
   }
   50% {
-    transform: translateY(-6px) rotate(1.5deg) scale(1.03);
+    transform: translateY(-14px) rotate(2deg) scale(1.05);
   }
 }
 
@@ -1458,27 +1474,52 @@ body {
   }
 }
 
-/* GTA-style first-person hands — wind up, snap into the wall, follow-through */
+/* First-person hands — pinned to the visible bottom, above the fold */
 .fp-hands {
   position: absolute;
-  left: 0;
-  right: 0;
+  left: 6%;
+  right: 6%;
   bottom: 0;
-  height: 44%;
-  z-index: 14;
+  height: 34%;
+  z-index: 18;
   pointer-events: none;
-  overflow: hidden;
+  overflow: visible;
 }
 
 .fp-hands-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 38%;
-  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 55%, transparent 100%);
-  filter: contrast(1.08) saturate(1.08) brightness(1.02);
-  transform-origin: 50% 90%;
+  object-position: center 22%;
+  /* Keep the palms solid; only soft-fade the very top into the street */
+  -webkit-mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    #000 58%,
+    rgba(0, 0, 0, 0.75) 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to top,
+    #000 0%,
+    #000 58%,
+    rgba(0, 0, 0, 0.75) 78%,
+    transparent 100%
+  );
+  filter: contrast(1.12) saturate(1.12) brightness(1.05);
+  transform-origin: 50% 95%;
+  animation: fp-idle 2.2s ease-in-out infinite;
+}
+
+/* Always-on breath so hands never look frozen */
+@keyframes fp-idle {
+  0%,
+  100% {
+    transform: translateY(4%) scale(1) rotate(-1deg);
+  }
+  50% {
+    transform: translateY(0%) scale(1.03) rotate(1.2deg);
+  }
 }
 
 /* Ghost dice sitting in the palms until release */
@@ -1520,29 +1561,29 @@ body {
 }
 
 .palm-l {
-  left: 38%;
+  left: 34%;
   top: 42%;
   transform: rotate(-18deg);
 }
 
 .palm-r {
-  right: 38%;
+  right: 34%;
   top: 40%;
   transform: rotate(16deg);
 }
 
 .fp-hands.throwing .fp-hands-img {
-  animation: fp-throw 1.4s cubic-bezier(0.15, 0.85, 0.25, 1);
+  animation: fp-throw 1.4s cubic-bezier(0.12, 0.85, 0.2, 1);
 }
 
 .fp-hands.throwing::after {
   content: "";
   position: absolute;
-  left: 38%;
-  right: 38%;
-  top: 6%;
-  height: 36%;
-  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.4), transparent 70%);
+  left: 30%;
+  right: 30%;
+  top: 0;
+  height: 45%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.55), transparent 70%);
   opacity: 0;
   animation: throw-flash 1.4s ease-out;
   pointer-events: none;
@@ -1550,36 +1591,36 @@ body {
 
 @keyframes fp-throw {
   0% {
-    transform: translateY(8%) scale(1.02) rotate(2deg);
+    transform: translateY(6%) scale(1.02) rotate(2deg);
   }
-  16% {
-    /* wind-up — pull back */
-    transform: translateY(22%) translateX(3%) scale(0.94) rotate(10deg);
+  18% {
+    /* hard wind-up — pull back into frame */
+    transform: translateY(38%) translateX(4%) scale(0.88) rotate(14deg);
   }
-  28% {
+  32% {
     /* snap release toward the wall */
-    transform: translateY(-28%) translateX(-2%) scale(1.14) rotate(-12deg);
+    transform: translateY(-42%) translateX(-3%) scale(1.22) rotate(-16deg);
   }
-  42% {
-    transform: translateY(-10%) scale(1.04) rotate(-4deg);
+  48% {
+    transform: translateY(-14%) scale(1.08) rotate(-6deg);
   }
-  58% {
-    transform: translateY(4%) scale(0.98) rotate(2deg);
+  68% {
+    transform: translateY(10%) scale(0.96) rotate(3deg);
   }
   100% {
-    transform: translateY(0) scale(1) rotate(0);
+    transform: translateY(4%) scale(1) rotate(-1deg);
   }
 }
 
 @keyframes throw-flash {
   0%,
-  22% {
+  18% {
     opacity: 0;
   }
-  28% {
-    opacity: 0.85;
+  30% {
+    opacity: 1;
   }
-  42%,
+  48%,
   100% {
     opacity: 0;
   }
@@ -1676,15 +1717,19 @@ body {
 }
 
 .history {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: calc(30% + 4.5rem);
+  transform: translateX(-50%);
   z-index: 16;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   justify-content: center;
   min-height: 1.8rem;
-  margin: 0.5rem 0;
-  margin-top: auto;
+  margin: 0;
+  width: min(92%, 420px);
+  pointer-events: none;
 }
 
 .hist-chip {
@@ -1710,18 +1755,21 @@ body {
 }
 
 .controls {
-  position: relative;
+  position: absolute;
+  left: 50%;
+  bottom: 30%;
+  transform: translateX(-50%);
   z-index: 16;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  width: min(100%, 420px);
+  gap: 0.55rem;
+  width: min(92%, 420px);
   background: rgba(0, 0, 0, 0.72);
   border: 1px solid rgba(245, 230, 211, 0.2);
-  padding: 0.85rem 1rem;
+  padding: 0.65rem 0.85rem;
   backdrop-filter: blur(10px);
-  margin-bottom: 1rem;
+  margin-bottom: 0;
   pointer-events: auto;
 }
 
