@@ -3,6 +3,7 @@ const socket = io();
 let myId = null;
 let state = null;
 let rolling = false;
+let online = { tables: [], idle: [] };
 
 const $ = (sel) => document.querySelector(sel);
 const landing = $("#screen-landing");
@@ -11,6 +12,31 @@ const formCreate = $("#form-create");
 const formJoin = $("#form-join");
 const toastEl = $("#toast");
 const winnerOverlay = $("#winner-overlay");
+const landingName = $("#landing-name");
+const createName = $("#create-name");
+const joinName = $("#join-name");
+
+function streetName() {
+  return (
+    landingName?.value.trim() ||
+    createName?.value.trim() ||
+    joinName?.value.trim() ||
+    ""
+  );
+}
+
+function syncNameFields(value) {
+  const v = String(value || "").slice(0, 16);
+  if (landingName && landingName.value !== v) landingName.value = v;
+  if (createName && !createName.value) createName.value = v;
+  if (joinName && !joinName.value) joinName.value = v;
+}
+
+function publishPresence() {
+  const name = streetName();
+  syncNameFields(name);
+  socket.emit("presence", { name });
+}
 
 const PASS_YELLS = [
   "LET'S GOOO!",
@@ -46,12 +72,21 @@ function showLanding() {
   formCreate.classList.add("hidden");
   formJoin.classList.add("hidden");
   $(".hero").classList.remove("hidden");
+  $("#online-board")?.classList.remove("hidden");
+  publishPresence();
+  socket.emit("online-list", (res) => {
+    if (res?.ok) renderOnline(res);
+  });
 }
 
 function showForms(which) {
   $(".hero").classList.add("hidden");
+  $("#online-board")?.classList.add("hidden");
   formCreate.classList.toggle("hidden", which !== "create");
   formJoin.classList.toggle("hidden", which !== "join");
+  const name = streetName();
+  if (which === "create" && createName) createName.value = name;
+  if (which === "join" && joinName) joinName.value = name;
 }
 
 $("#btn-show-create").addEventListener("click", () => showForms("create"));
@@ -60,9 +95,16 @@ document.querySelectorAll("[data-back]").forEach((btn) => {
   btn.addEventListener("click", showLanding);
 });
 
+landingName?.addEventListener("input", () => {
+  syncNameFields(landingName.value);
+  clearTimeout(publishPresence._t);
+  publishPresence._t = setTimeout(publishPresence, 250);
+});
+
 formCreate.addEventListener("submit", (e) => {
   e.preventDefault();
   const name = $("#create-name").value.trim();
+  syncNameFields(name);
   socket.emit("create", { name }, (res) => {
     if (res?.error) return toast(res.error);
     myId = res.playerId;
@@ -74,6 +116,7 @@ formJoin.addEventListener("submit", (e) => {
   e.preventDefault();
   const name = $("#join-name").value.trim();
   const code = $("#join-code").value.trim().toUpperCase();
+  syncNameFields(name);
   socket.emit("join", { name, code }, (res) => {
     if (res?.error) return toast(res.error);
     myId = res.playerId;
@@ -81,10 +124,92 @@ formJoin.addEventListener("submit", (e) => {
   });
 });
 
+function joinByPlayer(playerId) {
+  const name = streetName();
+  if (!name) {
+    landingName?.focus();
+    return toast("Enter your street name first.");
+  }
+  socket.emit("join-player", { playerId, name }, (res) => {
+    if (res?.error) return toast(res.error);
+    myId = res.playerId;
+    enterGame();
+  });
+}
+
+function renderOnline(payload) {
+  online = payload || online;
+  const list = $("#online-list");
+  const countEl = $("#online-count");
+  if (!list) return;
+
+  const tables = online.tables || [];
+  const idle = online.idle || [];
+  const people =
+    tables.reduce((n, t) => n + (t.players?.length || 0), 0) + idle.length;
+  if (countEl) countEl.textContent = String(people);
+
+  if (!tables.length && !idle.length) {
+    list.innerHTML = `<p class="online-empty">Nobody on the block yet. Create a table.</p>`;
+    return;
+  }
+
+  let html = "";
+  for (const table of tables) {
+    const spotLabel = table.spot === "court" ? "Handball court" : "7‑Eleven";
+    const status = table.joinable
+      ? `<span class="joinable">Open · click to join</span>`
+      : `<span class="locked">In game</span>`;
+    html += `<div class="online-table ${table.joinable ? "" : "in-game"}">
+      <div class="online-table-meta">
+        <span>${escapeHtml(spotLabel)} · ${table.players.length} up</span>
+        ${status}
+      </div>
+      <div class="online-players">`;
+    for (const p of table.players) {
+      const disabled = !table.joinable || p.id === myId ? "disabled" : "";
+      const host = p.isHost ? `<span class="tag">Host</span>` : "";
+      html += `<button type="button" class="online-player" style="--pc:${p.color}" data-join-player="${p.id}" ${disabled}>
+        <span class="dot" aria-hidden="true"></span>
+        ${escapeHtml(p.name)}
+        ${host}
+      </button>`;
+    }
+    html += `</div></div>`;
+  }
+
+  if (idle.length) {
+    html += `<div class="online-idle">
+      <div class="online-idle-label">Looking around</div>
+      <div class="online-players">`;
+    for (const p of idle) {
+      html += `<button type="button" class="online-player" disabled title="Not at a table yet">
+        <span class="dot" aria-hidden="true"></span>
+        ${escapeHtml(p.name)}
+      </button>`;
+    }
+    html += `</div></div>`;
+  }
+
+  list.innerHTML = html;
+  list.querySelectorAll("[data-join-player]").forEach((btn) => {
+    btn.addEventListener("click", () => joinByPlayer(btn.dataset.joinPlayer));
+  });
+}
+
 function enterGame() {
   landing.classList.remove("active");
   gameScreen.classList.add("active");
 }
+
+socket.on("online", (payload) => {
+  if (landing.classList.contains("active")) renderOnline(payload);
+});
+
+publishPresence();
+socket.emit("online-list", (res) => {
+  if (res?.ok) renderOnline(res);
+});
 
 socket.on("state", (s) => {
   state = s;
@@ -97,7 +222,7 @@ socket.on("dice", (roll) => {
   setTimeout(() => {
     rolling = false;
     yellForRoll(roll);
-  }, 950);
+  }, 1100);
 });
 
 socket.on("finished", ({ winner }) => {
@@ -129,31 +254,37 @@ function renderDie(el, n) {
 
 function animateThrow(d1, d2) {
   const hands = $("#fp-hands");
+  const stage = $("#dice-stage");
   const die1 = $("#die1");
   const die2 = $("#die2");
 
   hands?.classList.remove("throwing");
+  stage?.classList.remove("throwing");
   die1.classList.remove("rolling", "flying");
   die2.classList.remove("rolling", "flying");
   void hands?.offsetWidth;
+  void stage?.offsetWidth;
 
+  // Hands wind up → snap; dice leave the palms and land in the circle
   hands?.classList.add("throwing");
+  stage?.classList.add("throwing");
   die1.classList.add("flying", "rolling");
   die2.classList.add("flying", "rolling");
 
   const scramble = setInterval(() => {
     renderDie(die1, 1 + Math.floor(Math.random() * 6));
     renderDie(die2, 1 + Math.floor(Math.random() * 6));
-  }, 70);
+  }, 65);
 
   setTimeout(() => {
     clearInterval(scramble);
     renderDie(die1, d1);
     renderDie(die2, d2);
     hands?.classList.remove("throwing");
+    stage?.classList.remove("throwing");
     die1.classList.remove("flying", "rolling");
     die2.classList.remove("flying", "rolling");
-  }, 950);
+  }, 1050);
 }
 
 function spawnYell(side, text) {

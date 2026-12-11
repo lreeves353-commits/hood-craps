@@ -23,10 +23,25 @@
           <span class="brand-craps">CRAPS</span>
         </h1>
         <p class="tagline">You're the shooter. Pick the block. Throw the rock.</p>
+        <label class="landing-name">
+          Your street name
+          <input id="landing-name" maxlength="16" placeholder="e.g. Ghost" autocomplete="nickname" />
+        </label>
         <div class="hero-actions">
           <button type="button" class="btn btn-neon" id="btn-show-create">Create Table</button>
-          <button type="button" class="btn btn-ghost" id="btn-show-join">Join Table</button>
+          <button type="button" class="btn btn-ghost" id="btn-show-join">Join with Code</button>
         </div>
+
+        <aside class="online-board" id="online-board" aria-live="polite">
+          <div class="online-head">
+            <h2>Who's online</h2>
+            <span class="online-count" id="online-count">0</span>
+          </div>
+          <p class="online-hint">Click a player at an open table to pull up — no code needed.</p>
+          <div id="online-list" class="online-list">
+            <p class="online-empty">Nobody on the block yet. Create a table.</p>
+          </div>
+        </aside>
       </div>
 
       <form id="form-create" class="panel panel-form hidden" autocomplete="off">
@@ -40,7 +55,7 @@
       </form>
 
       <form id="form-join" class="panel panel-form hidden" autocomplete="off">
-        <h2>Pull up</h2>
+        <h2>Pull up with code</h2>
         <label>
           Street name
           <input id="join-name" maxlength="16" placeholder="e.g. Juice" required />
@@ -93,18 +108,18 @@
 
           <!-- REALISTIC CROWD — PASS (left) -->
           <div class="crowd crowd-pass" id="crowd-pass">
-            <figure class="npc n1"><img src="/img/npc-1.jpg" alt="" /><span class="npc-shadow"></span></figure>
-            <figure class="npc n2"><img src="/img/npc-2.jpg" alt="" /><span class="npc-shadow"></span></figure>
-            <figure class="npc n3"><img src="/img/npc-3.jpg" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n1"><img src="/img/npc-1.png" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n2"><img src="/img/npc-2.png" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n3"><img src="/img/npc-3.png" alt="" /><span class="npc-shadow"></span></figure>
             <div class="yell-stack" id="yells-pass"></div>
             <div class="side-label">PASS</div>
           </div>
 
           <!-- REALISTIC CROWD — DON'T (right) -->
           <div class="crowd crowd-dont" id="crowd-dont">
-            <figure class="npc n1"><img src="/img/npc-4.jpg" alt="" /><span class="npc-shadow"></span></figure>
-            <figure class="npc n2"><img src="/img/npc-5.jpg" alt="" /><span class="npc-shadow"></span></figure>
-            <figure class="npc n3"><img src="/img/npc-6.jpg" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n1"><img src="/img/npc-4.png" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n2"><img src="/img/npc-5.png" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n3"><img src="/img/npc-6.png" alt="" /><span class="npc-shadow"></span></figure>
             <div class="yell-stack" id="yells-dont"></div>
             <div class="side-label">DON'T</div>
           </div>

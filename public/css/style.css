@@ -145,12 +145,190 @@ body {
   letter-spacing: 0.04em;
 }
 
+.landing-name {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin: 1.5rem auto 0;
+  max-width: 280px;
+  text-align: left;
+  font-family: var(--font-ui);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.landing-name input {
+  font-family: var(--font-ui);
+  font-size: 1.05rem;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 107, 44, 0.45);
+  background: rgba(0, 0, 0, 0.55);
+  color: var(--cream);
+  outline: none;
+}
+
+.landing-name input:focus {
+  border-color: var(--neon-yellow);
+  box-shadow: 0 0 0 2px rgba(255, 229, 102, 0.2);
+}
+
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.85rem;
   justify-content: center;
-  margin-top: 2rem;
+  margin-top: 1.25rem;
+}
+
+.online-board {
+  margin: 2rem auto 0;
+  width: min(100%, 420px);
+  text-align: left;
+  background: rgba(6, 3, 4, 0.78);
+  border: 1px solid rgba(255, 107, 44, 0.35);
+  padding: 1rem 1.05rem 1.1rem;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.online-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.online-head h2 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.55rem;
+  letter-spacing: 0.08em;
+  color: var(--cream);
+}
+
+.online-count {
+  font-family: var(--font-ui);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--neon-yellow);
+  border: 1px solid rgba(255, 229, 102, 0.45);
+  padding: 0.15rem 0.45rem;
+}
+
+.online-hint {
+  margin: 0.45rem 0 0.85rem;
+  font-size: 0.82rem;
+  color: var(--muted);
+  letter-spacing: 0.02em;
+}
+
+.online-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  max-height: min(42vh, 320px);
+  overflow-y: auto;
+}
+
+.online-empty {
+  margin: 0;
+  color: rgba(245, 230, 211, 0.55);
+  font-size: 0.9rem;
+}
+
+.online-table {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  padding: 0.55rem 0.6rem 0.65rem;
+}
+
+.online-table.in-game {
+  opacity: 0.55;
+}
+
+.online-table-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(245, 230, 211, 0.65);
+  margin-bottom: 0.45rem;
+}
+
+.online-table-meta .joinable {
+  color: #7dffb0;
+}
+
+.online-table-meta .locked {
+  color: #ff8a8a;
+}
+
+.online-players {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.online-player {
+  appearance: none;
+  border: 1px solid color-mix(in srgb, var(--pc, var(--neon-orange)) 55%, #000);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  font-size: 0.92rem;
+  letter-spacing: 0.03em;
+  padding: 0.4rem 0.65rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  transition: transform 0.12s ease, box-shadow 0.15s ease, background 0.15s ease;
+}
+
+.online-player:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: color-mix(in srgb, var(--pc, var(--neon-orange)) 22%, #000);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--pc, var(--neon-orange)) 35%, transparent);
+}
+
+.online-player:disabled {
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.online-player .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pc, var(--neon-orange));
+  box-shadow: 0 0 8px var(--pc, var(--neon-orange));
+}
+
+.online-player .tag {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--neon-yellow);
+}
+
+.online-idle {
+  margin-top: 0.15rem;
+}
+
+.online-idle-label {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgba(245, 230, 211, 0.5);
+  margin-bottom: 0.35rem;
 }
 
 /* —— Buttons —— */
@@ -397,11 +575,19 @@ body {
     flex-shrink: 0;
   }
   .npc {
-    width: 72px !important;
-    height: 120px !important;
+    width: 78px !important;
+    height: 145px !important;
+  }
+  .crowd-pass .n2,
+  .crowd-dont .n2 {
+    width: 88px !important;
+    height: 160px !important;
+  }
+  .crowd {
+    bottom: 4% !important;
   }
   .fp-hands {
-    height: 32% !important;
+    height: 36% !important;
   }
   .side-label {
     font-size: 0.85rem !important;
@@ -779,30 +965,30 @@ body {
   transform: rotateX(55deg);
 }
 
-/* Realistic crowds */
+/* Realistic crowds — feet planted on asphalt, not floating cards */
 .crowd {
   position: absolute;
-  bottom: 28%;
-  width: min(34%, 280px);
+  bottom: 6%;
+  width: min(38%, 320px);
   z-index: 6;
   display: flex;
   align-items: flex-end;
-  gap: 0.35rem;
+  gap: 0.15rem;
   pointer-events: none;
 }
 
 .crowd-pass {
-  left: 1%;
+  left: 0.5%;
 }
 
 .crowd-dont {
-  right: 1%;
+  right: 0.5%;
   flex-direction: row-reverse;
 }
 
 .side-label {
   position: absolute;
-  bottom: -1.4rem;
+  bottom: -1.1rem;
   left: 0;
   right: 0;
   text-align: center;
@@ -824,26 +1010,27 @@ body {
 .npc {
   position: relative;
   margin: 0;
-  width: 110px;
-  height: 190px;
-  animation: npc-idle 2.2s ease-in-out infinite;
-  filter: drop-shadow(0 14px 18px rgba(0, 0, 0, 0.65));
+  width: 118px;
+  height: 220px;
+  animation: npc-idle 3.2s ease-in-out infinite;
+  transform-origin: center bottom;
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.45));
 }
 
 .crowd-pass .n2,
 .crowd-dont .n2 {
-  width: 125px;
-  height: 210px;
-  animation-delay: 0.35s;
+  width: 132px;
+  height: 240px;
+  animation-delay: 0.45s;
   z-index: 2;
 }
 
 .crowd-pass .n3,
 .crowd-dont .n3 {
-  width: 100px;
-  height: 175px;
-  animation-delay: 0.7s;
-  opacity: 0.95;
+  width: 108px;
+  height: 205px;
+  animation-delay: 0.9s;
+  opacity: 0.98;
 }
 
 .crowd-dont .npc {
@@ -853,44 +1040,48 @@ body {
 .npc img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  border-radius: 8px 8px 2px 2px;
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+  object-fit: contain;
+  object-position: center bottom;
+  border-radius: 0;
+  background: transparent;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .npc-shadow {
   position: absolute;
-  left: 15%;
-  right: 15%;
-  bottom: -6px;
-  height: 14px;
-  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.55), transparent 70%);
+  left: 18%;
+  right: 18%;
+  bottom: 2px;
+  height: 16px;
+  background: radial-gradient(ellipse, rgba(0, 0, 0, 0.72), transparent 72%);
+  z-index: -1;
+  pointer-events: none;
 }
 
+/* Subtle weight shift — stay planted, no hop */
 @keyframes npc-idle {
   0%,
   100% {
-    transform: translateY(0) rotate(-1deg);
+    transform: translateY(0) rotate(-0.6deg) scaleY(1);
   }
   50% {
-    transform: translateY(-7px) rotate(1deg);
+    transform: translateY(0) rotate(0.6deg) scaleY(1.012);
   }
 }
 
 @keyframes npc-idle-r {
   0%,
   100% {
-    transform: translateY(0) rotate(1deg);
+    transform: translateY(0) rotate(0.6deg) scaleY(1);
   }
   50% {
-    transform: translateY(-7px) rotate(-1deg);
+    transform: translateY(0) rotate(-0.6deg) scaleY(1.012);
   }
 }
 
 .crowd.yelling .npc {
-  animation-duration: 0.4s;
+  animation-duration: 0.35s;
 }
 
 .yell-stack {
@@ -986,15 +1177,40 @@ body {
   min-height: 2.2em;
 }
 
-/* Dice on the ground (first-person mid view) */
+/* Dice land in the throw circle — flight starts from the hands */
 .dice-stage {
   position: absolute;
   left: 50%;
-  top: 48%;
+  top: 52%;
   transform: translate(-50%, -50%);
   display: flex;
   gap: 1.1rem;
-  z-index: 7;
+  z-index: 12;
+  perspective: 600px;
+}
+
+.dice-stage.throwing {
+  animation: stage-from-hands 1.05s cubic-bezier(0.18, 0.7, 0.25, 1) both;
+}
+
+@keyframes stage-from-hands {
+  0% {
+    top: 78%;
+    transform: translate(-50%, 20%) scale(0.45);
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  38% {
+    top: 38%;
+    transform: translate(-50%, -70%) scale(0.95);
+  }
+  100% {
+    top: 52%;
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
 }
 
 .die {
@@ -1008,49 +1224,79 @@ body {
 }
 
 .die.rolling {
-  animation: tumble 0.95s cubic-bezier(0.25, 0.8, 0.3, 1);
+  animation: tumble 1.05s cubic-bezier(0.25, 0.8, 0.3, 1);
 }
 
-.die.flying {
-  animation: die-fly 0.95s cubic-bezier(0.2, 0.7, 0.3, 1);
+.die.flying:nth-child(1) {
+  animation: die-throw-l 1.05s cubic-bezier(0.2, 0.7, 0.3, 1);
+}
+
+.die.flying:nth-child(2) {
+  animation: die-throw-r 1.05s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 @keyframes tumble {
   0% {
-    transform: rotate(0) translateY(0);
+    transform: rotateX(0) rotateY(0) rotateZ(0);
   }
-  30% {
-    transform: rotate(200deg) translateY(-50px) translateX(-20px);
+  40% {
+    transform: rotateX(280deg) rotateY(160deg) rotateZ(120deg);
   }
-  60% {
-    transform: rotate(420deg) translateY(-10px) translateX(10px);
+  75% {
+    transform: rotateX(520deg) rotateY(340deg) rotateZ(280deg);
   }
   100% {
-    transform: rotate(720deg) translateY(0);
+    transform: rotateX(720deg) rotateY(360deg) rotateZ(360deg);
   }
 }
 
-@keyframes die-fly {
+@keyframes die-throw-l {
   0% {
-    transform: translate(20px, 80px) scale(0.5) rotate(0);
-    opacity: 0.4;
+    transform: translate(18px, 36px) scale(0.55) rotate(-20deg);
+    opacity: 0.85;
   }
-  45% {
-    transform: translate(-8px, -40px) scale(1.08) rotate(300deg);
+  35% {
+    transform: translate(-28px, -70px) scale(1.1) rotate(240deg);
     opacity: 1;
+  }
+  70% {
+    transform: translate(-6px, 8px) scale(1) rotate(520deg);
+  }
+  85% {
+    transform: translate(0, -6px) scale(1.04) rotate(640deg);
   }
   100% {
     transform: translate(0, 0) scale(1) rotate(720deg);
   }
 }
 
-/* GTA-style first-person hands */
+@keyframes die-throw-r {
+  0% {
+    transform: translate(-18px, 36px) scale(0.55) rotate(20deg);
+    opacity: 0.85;
+  }
+  35% {
+    transform: translate(28px, -70px) scale(1.1) rotate(-240deg);
+    opacity: 1;
+  }
+  70% {
+    transform: translate(6px, 8px) scale(1) rotate(-520deg);
+  }
+  85% {
+    transform: translate(0, -6px) scale(1.04) rotate(-640deg);
+  }
+  100% {
+    transform: translate(0, 0) scale(1) rotate(720deg);
+  }
+}
+
+/* GTA-style first-person hands — wind up, snap throw, follow-through */
 .fp-hands {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 38%;
+  height: 42%;
   z-index: 14;
   pointer-events: none;
   overflow: hidden;
@@ -1060,29 +1306,64 @@ body {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 35%;
-  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 100%);
-  mask-image: linear-gradient(to top, #000 55%, transparent 100%);
+  object-position: center 40%;
+  -webkit-mask-image: linear-gradient(to top, #000 58%, transparent 100%);
+  mask-image: linear-gradient(to top, #000 58%, transparent 100%);
   filter: contrast(1.05) saturate(1.05);
-  transform-origin: center bottom;
+  transform-origin: 50% 85%;
 }
 
 .fp-hands.throwing .fp-hands-img {
-  animation: fp-throw 0.9s cubic-bezier(0.2, 0.75, 0.3, 1);
+  animation: fp-throw 1.05s cubic-bezier(0.15, 0.85, 0.25, 1);
+}
+
+.fp-hands.throwing::after {
+  content: "";
+  position: absolute;
+  left: 42%;
+  right: 42%;
+  top: 18%;
+  height: 28%;
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.35), transparent 70%);
+  opacity: 0;
+  animation: throw-flash 1.05s ease-out;
+  pointer-events: none;
 }
 
 @keyframes fp-throw {
   0% {
-    transform: translateY(8%) scale(1.02) rotate(2deg);
+    transform: translateY(10%) scale(1.04) rotate(3deg);
   }
-  30% {
-    transform: translateY(-12%) scale(1.06) rotate(-4deg);
+  18% {
+    /* wind-up */
+    transform: translateY(18%) translateX(2%) scale(0.96) rotate(8deg);
   }
-  55% {
-    transform: translateY(2%) scale(0.98) rotate(1deg);
+  36% {
+    /* snap release toward the circle */
+    transform: translateY(-22%) translateX(-1%) scale(1.12) rotate(-10deg);
+  }
+  52% {
+    transform: translateY(-4%) scale(1.02) rotate(-2deg);
+  }
+  72% {
+    transform: translateY(6%) scale(0.98) rotate(2deg);
   }
   100% {
     transform: translateY(0) scale(1) rotate(0);
+  }
+}
+
+@keyframes throw-flash {
+  0%,
+  30% {
+    opacity: 0;
+  }
+  38% {
+    opacity: 0.7;
+  }
+  55%,
+  100% {
+    opacity: 0;
   }
 }
 

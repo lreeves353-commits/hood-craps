@@ -22,6 +22,7 @@ const io = new Server(httpServer);
 
 const rooms = new Map(); // code -> room
 const socketRoom = new Map(); // socketId -> code
+const presence = new Map(); // socketId -> { name }
 
 app.use(express.static(join(__dirname, "../public")));
 
@@ -35,7 +36,62 @@ function emitRoom(code) {
   io.to(code).emit("state", publicState(room));
 }
 
+/** Open lobbies + everyone currently connected — for click-to-join. */
+function buildOnlinePayload() {
+  const inRoom = new Set();
+  const tables = [];
+
+  for (const [code, room] of rooms) {
+    const players = room.players
+      .filter((p) => p.connected)
+      .map((p) => {
+        inRoom.add(p.id);
+        return {
+          id: p.id,
+          name: p.name,
+          color: p.color,
+          isHost: p.id === room.hostId,
+        };
+      });
+    if (players.length === 0) continue;
+    tables.push({
+      code,
+      spot: room.spot || "brick",
+      phase: room.phase,
+      joinable: room.phase === "lobby" && players.length < 8,
+      players,
+    });
+  }
+
+  const idle = [];
+  for (const [id, info] of presence) {
+    if (inRoom.has(id)) continue;
+    if (!info?.name) continue;
+    idle.push({ id, name: info.name });
+  }
+
+  return { tables, idle, updatedAt: Date.now() };
+}
+
+function broadcastOnline() {
+  io.emit("online", buildOnlinePayload());
+}
+
 io.on("connection", (socket) => {
+  presence.set(socket.id, { name: "" });
+  socket.emit("online", buildOnlinePayload());
+
+  socket.on("presence", ({ name }, cb) => {
+    const clean = String(name || "").trim().slice(0, 16);
+    presence.set(socket.id, { name: clean });
+    cb?.({ ok: true });
+    broadcastOnline();
+  });
+
+  socket.on("online-list", (cb) => {
+    cb?.({ ok: true, ...buildOnlinePayload() });
+  });
+
   socket.on("create", ({ name }, cb) => {
     const clean = String(name || "").trim();
     if (clean.length < 1) return cb?.({ error: "Enter a name." });
@@ -50,8 +106,10 @@ io.on("connection", (socket) => {
     rooms.set(code, room);
     socket.join(code);
     socketRoom.set(socket.id, code);
+    presence.set(socket.id, { name: clean });
     cb?.({ ok: true, playerId: socket.id, code });
     emitRoom(code);
+    broadcastOnline();
   });
 
   socket.on("join", ({ code, name }, cb) => {
@@ -67,8 +125,46 @@ io.on("connection", (socket) => {
 
     socket.join(cleanCode);
     socketRoom.set(socket.id, cleanCode);
+    presence.set(socket.id, { name: clean });
     cb?.({ ok: true, playerId: socket.id, code: cleanCode });
     emitRoom(cleanCode);
+    broadcastOnline();
+  });
+
+  /** Join whoever that player is sitting with — no table code needed. */
+  socket.on("join-player", ({ playerId, name }, cb) => {
+    const clean = String(name || "").trim();
+    if (clean.length < 1) return cb?.({ error: "Enter your street name first." });
+    const targetId = String(playerId || "");
+    if (!targetId) return cb?.({ error: "No player selected." });
+    if (targetId === socket.id) return cb?.({ error: "That's you." });
+
+    let foundCode = null;
+    for (const [code, room] of rooms) {
+      if (room.players.some((p) => p.id === targetId && p.connected)) {
+        foundCode = code;
+        break;
+      }
+    }
+    if (!foundCode) {
+      return cb?.({ error: "That hustler isn't at an open table." });
+    }
+
+    const room = rooms.get(foundCode);
+    if (!room) return cb?.({ error: "Table closed." });
+    if (room.phase !== "lobby") {
+      return cb?.({ error: "Their game already started." });
+    }
+
+    const result = addPlayer(room, socket.id, clean);
+    if (result.error) return cb?.({ error: result.error });
+
+    socket.join(foundCode);
+    socketRoom.set(socket.id, foundCode);
+    presence.set(socket.id, { name: clean });
+    cb?.({ ok: true, playerId: socket.id, code: foundCode });
+    emitRoom(foundCode);
+    broadcastOnline();
   });
 
   socket.on("start", (cb) => {
@@ -79,6 +175,7 @@ io.on("connection", (socket) => {
     if (result.error) return cb?.({ error: result.error });
     cb?.({ ok: true });
     emitRoom(code);
+    broadcastOnline();
   });
 
   socket.on("spot", ({ spot }, cb) => {
@@ -142,23 +239,27 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     const code = socketRoom.get(socket.id);
     socketRoom.delete(socket.id);
-    if (!code) return;
-    const room = rooms.get(code);
-    if (!room) return;
+    presence.delete(socket.id);
 
-    const player = room.players.find((p) => p.id === socket.id);
-    if (player) player.connected = false;
+    if (code) {
+      const room = rooms.get(code);
+      if (room) {
+        const player = room.players.find((p) => p.id === socket.id);
+        if (player) player.connected = false;
 
-    if (room.phase === "lobby") {
-      removePlayer(room, socket.id);
+        if (room.phase === "lobby") {
+          removePlayer(room, socket.id);
+        }
+
+        if (room.players.length === 0 || room.players.every((p) => !p.connected)) {
+          rooms.delete(code);
+        } else {
+          emitRoom(code);
+        }
+      }
     }
 
-    if (room.players.length === 0 || room.players.every((p) => !p.connected)) {
-      rooms.delete(code);
-      return;
-    }
-
-    emitRoom(code);
+    broadcastOnline();
   });
 });
 
