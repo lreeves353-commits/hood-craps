@@ -618,11 +618,18 @@ body {
     display: none !important;
   }
   .fp-hands {
-    height: 40% !important;
+    height: 34% !important;
   }
   .controls {
-    bottom: 40% !important;
-    padding: 0.5rem 0.7rem !important;
+    bottom: 2% !important;
+    padding: 0.45rem 0.65rem !important;
+    max-height: min(26%, 190px) !important;
+  }
+  .history {
+    bottom: calc(10% + 5rem) !important;
+  }
+  .dice-stage {
+    top: 26% !important;
   }
   .side-label {
     font-size: 0.85rem !important;
@@ -1337,12 +1344,14 @@ body {
 .dice-stage {
   position: absolute;
   left: 50%;
-  top: 36%;
+  top: 28%;
   transform: translate(-50%, -50%);
   display: flex;
   gap: 1.1rem;
-  z-index: 12;
+  /* Above controls / hand so the result stays readable */
+  z-index: 24;
   perspective: 700px;
+  pointer-events: none;
 }
 
 .die.hidden-die {
@@ -1377,11 +1386,11 @@ body {
     transform: translate(-50%, -18%) scale(1.06);
   }
   76% {
-    top: 40%;
+    top: 32%;
     transform: translate(-50%, -28%) scale(0.95);
   }
   100% {
-    top: 36%;
+    top: 28%;
     transform: translate(-50%, -50%) scale(1);
     opacity: 1;
   }
@@ -1467,8 +1476,8 @@ body {
   left: 0;
   right: 0;
   bottom: 0;
-  height: 42%;
-  z-index: 18;
+  height: 36%;
+  z-index: 12;
   pointer-events: none;
   overflow: hidden;
 }
@@ -1542,7 +1551,7 @@ body {
 
 @media (max-width: 860px) {
   .fp-hands {
-    height: 40% !important;
+    height: 34% !important;
   }
   .hand3d-canvas {
     width: min(380px, 98%);
@@ -1642,14 +1651,14 @@ body {
 .history {
   position: absolute;
   left: 50%;
-  bottom: calc(36% + 4.5rem);
+  bottom: calc(12% + 5.5rem);
   transform: translateX(-50%);
-  z-index: 16;
+  z-index: 15;
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem;
   justify-content: center;
-  min-height: 1.8rem;
+  min-height: 1.4rem;
   margin: 0;
   width: min(92%, 420px);
   pointer-events: none;
@@ -1680,17 +1689,20 @@ body {
 .controls {
   position: absolute;
   left: 50%;
-  bottom: 38%;
+  /* Sit in the lower strip — never over the wall dice result */
+  bottom: 3%;
   transform: translateX(-50%);
-  z-index: 16;
+  z-index: 14;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.55rem;
-  width: min(92%, 420px);
-  background: rgba(0, 0, 0, 0.72);
+  gap: 0.4rem;
+  width: min(92%, 400px);
+  max-height: min(28%, 210px);
+  overflow: auto;
+  background: rgba(0, 0, 0, 0.78);
   border: 1px solid rgba(245, 230, 211, 0.2);
-  padding: 0.65rem 0.85rem;
+  padding: 0.5rem 0.75rem;
   backdrop-filter: blur(10px);
   margin-bottom: 0;
   pointer-events: auto;
