@@ -104,7 +104,8 @@ app.get("/api/online", (_req, res) => {
 
 io.on("connection", (socket) => {
   presence.set(socket.id, { name: "" });
-  socket.emit("online", buildOnlinePayload());
+  // Push to every client immediately — not just the newcomer
+  broadcastOnline();
 
   socket.on("presence", ({ name }, cb) => {
     const clean = String(name || "").trim().slice(0, 16);
@@ -275,6 +276,7 @@ io.on("connection", (socket) => {
     room.message = "Rematch locked. Host starts when ready.";
     ack(cb, { ok: true });
     emitRoom(code);
+    broadcastOnline();
   });
 
   socket.on("disconnect", () => {

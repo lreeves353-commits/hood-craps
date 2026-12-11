@@ -287,15 +287,25 @@ function enterGame() {
   requestAnimationFrame(() => ensureHand3d());
 }
 
+function onlineBoardVisible() {
+  const board = $("#online-board");
+  return Boolean(board && !board.classList.contains("hidden"));
+}
+
 socket.on("online", (payload) => {
-  if (landing.classList.contains("active")) renderOnline(payload);
+  if (onlineBoardVisible()) renderOnline(payload);
 });
 
 socket.on("connect", () => {
   publishPresence();
   socket.emit("online-list", (res) => {
-    if (res?.ok) renderOnline(res);
+    if (res?.ok && onlineBoardVisible()) renderOnline(res);
   });
+  refreshOnlineFromApi();
+});
+
+socket.on("reconnect", () => {
+  publishPresence();
   refreshOnlineFromApi();
 });
 
@@ -304,7 +314,8 @@ socket.emit("online-list", (res) => {
   if (res?.ok) renderOnline(res);
 });
 refreshOnlineFromApi();
-setInterval(refreshOnlineFromApi, 2500);
+// Backup poll — live updates come from the "online" socket push
+setInterval(refreshOnlineFromApi, 1500);
 
 socket.on("state", (s) => {
   state = s;
