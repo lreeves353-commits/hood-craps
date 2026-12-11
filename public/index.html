@@ -137,13 +137,21 @@
             <div class="die" id="die2" data-face="2"></div>
           </div>
 
-          <!-- First-person hands — dice leave the palms into the wall -->
-          <div class="fp-hands" id="fp-hands">
-            <img src="/img/fp-hands.jpg" alt="" class="fp-hands-img" id="fp-hands-img" />
-            <div class="palm-dice" aria-hidden="true">
-              <span class="palm-die palm-l"></span>
-              <span class="palm-die palm-r"></span>
+          <!-- Real photo hands, split + tossed like a street throw -->
+          <div class="fp-hands" id="fp-hands" aria-hidden="true">
+            <div class="photo-arm arm-left">
+              <div class="photo-crop">
+                <img src="/img/fp-hands.jpg" alt="" class="hand-photo" />
+              </div>
+              <span class="held-die"></span>
             </div>
+            <div class="photo-arm arm-right">
+              <div class="photo-crop">
+                <img src="/img/fp-hands.jpg" alt="" class="hand-photo" />
+              </div>
+              <span class="held-die"></span>
+            </div>
+            <div class="toss-blur" aria-hidden="true"></div>
           </div>
 
           <div class="history" id="roll-history"></div>

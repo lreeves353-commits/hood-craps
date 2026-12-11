@@ -301,7 +301,7 @@ socket.on("dice", (roll) => {
   setTimeout(() => {
     rolling = false;
     yellForRoll(roll);
-  }, 1450);
+  }, 1600);
 });
 
 socket.on("finished", ({ winner }) => {
@@ -339,51 +339,61 @@ function animateThrow(d1, d2) {
   const die1 = $("#die1");
   const die2 = $("#die2");
 
-  hands?.classList.remove("throwing", "released");
+  hands?.classList.remove("throwing", "released", "follow");
   stage?.classList.remove("throwing", "impact", "settle");
   street?.classList.remove("wall-shake");
   hit?.classList.remove("flash");
-  die1.classList.remove("rolling", "flying");
-  die2.classList.remove("rolling", "flying");
+  die1.classList.remove("rolling", "flying", "hidden-die");
+  die2.classList.remove("rolling", "flying", "hidden-die");
   void hands?.offsetWidth;
   void stage?.offsetWidth;
 
-  // Wind-up in the palms → snap release → dice slam the wall → bounce settle
+  // Cup → wind-up → snap → fingers open → dice leave palms into the wall
+  die1.classList.add("hidden-die");
+  die2.classList.add("hidden-die");
   hands?.classList.add("throwing");
-  stage?.classList.add("throwing");
-  die1.classList.add("flying", "rolling");
-  die2.classList.add("flying", "rolling");
 
-  const scramble = setInterval(() => {
-    renderDie(die1, 1 + Math.floor(Math.random() * 6));
-    renderDie(die2, 1 + Math.floor(Math.random() * 6));
-  }, 55);
-
+  // Dice stay in palms until the snap release (~420ms)
   setTimeout(() => {
     hands?.classList.add("released");
-  }, 320);
+    stage?.classList.add("throwing");
+    die1.classList.remove("hidden-die");
+    die2.classList.remove("hidden-die");
+    die1.classList.add("flying", "rolling");
+    die2.classList.add("flying", "rolling");
+  }, 420);
+
+  const scramble = setInterval(() => {
+    if (die1.classList.contains("hidden-die")) return;
+    renderDie(die1, 1 + Math.floor(Math.random() * 6));
+    renderDie(die2, 1 + Math.floor(Math.random() * 6));
+  }, 50);
+
+  setTimeout(() => {
+    hands?.classList.add("follow");
+  }, 700);
 
   setTimeout(() => {
     stage?.classList.add("impact");
     street?.classList.add("wall-shake");
     hit?.classList.add("flash");
-  }, 620);
+  }, 880);
 
   setTimeout(() => {
     stage?.classList.add("settle");
-  }, 780);
+  }, 1040);
 
   setTimeout(() => {
     clearInterval(scramble);
     renderDie(die1, d1);
     renderDie(die2, d2);
-    hands?.classList.remove("throwing", "released");
+    hands?.classList.remove("throwing", "released", "follow");
     stage?.classList.remove("throwing", "impact", "settle");
     street?.classList.remove("wall-shake");
     hit?.classList.remove("flash");
-    die1.classList.remove("flying", "rolling");
-    die2.classList.remove("flying", "rolling");
-  }, 1400);
+    die1.classList.remove("flying", "rolling", "hidden-die");
+    die2.classList.remove("flying", "rolling", "hidden-die");
+  }, 1550);
 }
 
 function spawnYell(side, text) {

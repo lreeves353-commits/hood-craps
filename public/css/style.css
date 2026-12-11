@@ -618,10 +618,10 @@ body {
     display: none !important;
   }
   .fp-hands {
-    height: 32% !important;
+    height: 40% !important;
   }
   .controls {
-    bottom: 28% !important;
+    bottom: 34% !important;
     padding: 0.5rem 0.7rem !important;
   }
   .side-label {
@@ -1333,7 +1333,7 @@ body {
   min-height: 2.2em;
 }
 
-/* Dice flight: palms → wall → bounce → settle at wall base */
+/* Dice flight starts from the open palms → wall → bounce → settle */
 .dice-stage {
   position: absolute;
   left: 50%;
@@ -1345,40 +1345,41 @@ body {
   perspective: 700px;
 }
 
+.die.hidden-die {
+  opacity: 0 !important;
+  visibility: hidden;
+}
+
 .dice-stage.throwing {
-  animation: stage-to-wall 1.4s cubic-bezier(0.22, 0.65, 0.28, 1) both;
+  animation: stage-to-wall 1.15s cubic-bezier(0.18, 0.7, 0.22, 1) both;
 }
 
 @keyframes stage-to-wall {
   0% {
-    top: 82%;
+    top: 72%;
     left: 50%;
-    transform: translate(-50%, 10%) scale(0.35);
-    opacity: 0;
-  }
-  8% {
+    transform: translate(-50%, 0) scale(0.42);
     opacity: 1;
   }
-  /* leave the palms, climbing toward the wall */
-  22% {
-    top: 58%;
-    transform: translate(-50%, -20%) scale(0.7);
+  /* leave the open palms, climbing toward the wall */
+  18% {
+    top: 48%;
+    transform: translate(-50%, -30%) scale(0.72);
   }
   /* slam into the wall */
-  44% {
-    top: 20%;
-    transform: translate(-50%, -40%) scale(0.95);
+  42% {
+    top: 18%;
+    transform: translate(-50%, -45%) scale(1);
   }
-  /* rebound bounce off the wall */
+  /* rebound bounce */
   58% {
-    top: 26%;
-    transform: translate(-48%, -20%) scale(1.08);
+    top: 28%;
+    transform: translate(-48%, -18%) scale(1.08);
   }
-  72% {
+  76% {
     top: 40%;
-    transform: translate(-52%, -30%) scale(0.92);
+    transform: translate(-52%, -28%) scale(0.94);
   }
-  /* settle in the throw circle at the wall base */
   100% {
     top: 36%;
     transform: translate(-50%, -50%) scale(1);
@@ -1397,29 +1398,26 @@ body {
 }
 
 .die.rolling {
-  animation: tumble 1.4s cubic-bezier(0.25, 0.8, 0.3, 1);
+  animation: tumble 1.15s cubic-bezier(0.25, 0.8, 0.3, 1);
 }
 
 .die.flying:nth-child(1) {
-  animation: die-throw-l 1.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation: die-throw-l 1.15s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 .die.flying:nth-child(2) {
-  animation: die-throw-r 1.4s cubic-bezier(0.2, 0.7, 0.3, 1);
+  animation: die-throw-r 1.15s cubic-bezier(0.2, 0.7, 0.3, 1);
 }
 
 @keyframes tumble {
   0% {
     transform: rotateX(0) rotateY(0) rotateZ(0);
   }
-  30% {
-    transform: rotateX(320deg) rotateY(180deg) rotateZ(140deg);
+  35% {
+    transform: rotateX(340deg) rotateY(200deg) rotateZ(160deg);
   }
-  50% {
-    transform: rotateX(480deg) rotateY(260deg) rotateZ(220deg);
-  }
-  75% {
-    transform: rotateX(640deg) rotateY(340deg) rotateZ(300deg);
+  70% {
+    transform: rotateX(580deg) rotateY(320deg) rotateZ(280deg);
   }
   100% {
     transform: rotateX(720deg) rotateY(360deg) rotateZ(360deg);
@@ -1428,23 +1426,16 @@ body {
 
 @keyframes die-throw-l {
   0% {
-    transform: translate(22px, 40px) scale(0.5) rotate(-30deg);
-    opacity: 0.9;
+    transform: translate(28px, 24px) scale(0.55) rotate(-40deg);
   }
   20% {
-    transform: translate(8px, -40px) scale(0.85) rotate(120deg);
-    opacity: 1;
+    transform: translate(10px, -50px) scale(0.9) rotate(140deg);
   }
-  /* hit wall */
-  44% {
-    transform: translate(-36px, -90px) scale(1.15) rotate(380deg);
+  42% {
+    transform: translate(-40px, -95px) scale(1.18) rotate(400deg);
   }
-  /* bounce */
-  58% {
-    transform: translate(-18px, -40px) scale(1.05) rotate(480deg);
-  }
-  78% {
-    transform: translate(-4px, 10px) scale(0.98) rotate(620deg);
+  60% {
+    transform: translate(-16px, -36px) scale(1.04) rotate(520deg);
   }
   100% {
     transform: translate(0, 0) scale(1) rotate(720deg);
@@ -1453,177 +1444,228 @@ body {
 
 @keyframes die-throw-r {
   0% {
-    transform: translate(-22px, 40px) scale(0.5) rotate(30deg);
-    opacity: 0.9;
+    transform: translate(-28px, 24px) scale(0.55) rotate(40deg);
   }
   20% {
-    transform: translate(-8px, -40px) scale(0.85) rotate(-120deg);
-    opacity: 1;
+    transform: translate(-10px, -50px) scale(0.9) rotate(-140deg);
   }
-  44% {
-    transform: translate(36px, -90px) scale(1.15) rotate(-380deg);
+  42% {
+    transform: translate(40px, -95px) scale(1.18) rotate(-400deg);
   }
-  58% {
-    transform: translate(18px, -40px) scale(1.05) rotate(-480deg);
-  }
-  78% {
-    transform: translate(4px, 10px) scale(0.98) rotate(-620deg);
+  60% {
+    transform: translate(16px, -36px) scale(1.04) rotate(-520deg);
   }
   100% {
     transform: translate(0, 0) scale(1) rotate(720deg);
   }
 }
 
-/* First-person hands — pinned to the visible bottom, above the fold */
+/* —— Real photo hands: idle grip → wind-up → snap toss → release —— */
 .fp-hands {
   position: absolute;
-  left: 6%;
-  right: 6%;
+  left: 0;
+  right: 0;
   bottom: 0;
-  height: 34%;
+  height: 44%;
   z-index: 18;
   pointer-events: none;
   overflow: visible;
+  perspective: 700px;
 }
 
-.fp-hands-img {
-  width: 100%;
+.photo-arm {
+  position: absolute;
+  bottom: 0;
+  width: 54%;
   height: 100%;
-  object-fit: cover;
-  object-position: center 22%;
-  /* Keep the palms solid; only soft-fade the very top into the street */
+  transform-origin: 50% 100%;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.55));
+}
+
+.arm-left {
+  left: -2%;
+  animation: photo-idle-l 2.5s ease-in-out infinite;
+}
+
+.arm-right {
+  right: -2%;
+  animation: photo-idle-r 2.5s ease-in-out infinite;
+  animation-delay: -1.2s;
+}
+
+.photo-crop {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   -webkit-mask-image: linear-gradient(
     to top,
     #000 0%,
-    #000 58%,
-    rgba(0, 0, 0, 0.75) 78%,
+    #000 52%,
+    rgba(0, 0, 0, 0.75) 76%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to top,
     #000 0%,
-    #000 58%,
-    rgba(0, 0, 0, 0.75) 78%,
+    #000 52%,
+    rgba(0, 0, 0, 0.75) 76%,
     transparent 100%
   );
-  filter: contrast(1.12) saturate(1.12) brightness(1.05);
-  transform-origin: 50% 95%;
-  animation: fp-idle 2.2s ease-in-out infinite;
 }
 
-/* Always-on breath so hands never look frozen */
-@keyframes fp-idle {
-  0%,
-  100% {
-    transform: translateY(4%) scale(1) rotate(-1deg);
-  }
-  50% {
-    transform: translateY(0%) scale(1.03) rotate(1.2deg);
-  }
-}
-
-/* Ghost dice sitting in the palms until release */
-.palm-dice {
+.hand-photo {
   position: absolute;
+  top: 0;
+  height: 100%;
+  width: 200%;
+  max-width: none;
+  object-fit: cover;
+  object-position: center 18%;
+  filter: contrast(1.08) saturate(1.1) brightness(1.04);
+  transform-origin: 50% 90%;
+}
+
+.arm-left .hand-photo {
   left: 0;
+  object-position: 18% 18%;
+}
+
+.arm-right .hand-photo {
   right: 0;
-  top: 8%;
-  height: 40%;
-  pointer-events: none;
-  opacity: 0;
+  left: auto;
+  object-position: 82% 18%;
 }
 
-.fp-hands.throwing:not(.released) .palm-dice {
-  opacity: 1;
-}
-
-.fp-hands.released .palm-dice {
-  opacity: 0;
-  transition: opacity 0.08s linear;
-}
-
-.palm-die {
+/* Extra die marker over the photo grip (hides on release) */
+.held-die {
   position: absolute;
-  width: 28px;
-  height: 28px;
-  border-radius: 6px;
-  background: linear-gradient(145deg, #fff8f0, #d9c4a8);
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7);
+  top: 38%;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: linear-gradient(145deg, #fff8f0, #d4c0a6);
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  z-index: 3;
+  opacity: 0.95;
+  pointer-events: none;
 }
 
-.palm-die::after {
+.held-die::before,
+.held-die::after {
   content: "";
   position: absolute;
-  inset: 30%;
+  width: 4px;
+  height: 4px;
   border-radius: 50%;
   background: #1a0a12;
-  opacity: 0.85;
+}
+.held-die::before { top: 4px; left: 4px; }
+.held-die::after { bottom: 4px; right: 4px; }
+
+.arm-left .held-die {
+  left: 42%;
+  transform: rotate(-16deg);
+}
+.arm-right .held-die {
+  right: 42%;
+  left: auto;
+  transform: rotate(14deg);
 }
 
-.palm-l {
-  left: 34%;
-  top: 42%;
-  transform: rotate(-18deg);
-}
-
-.palm-r {
-  right: 34%;
-  top: 40%;
-  transform: rotate(16deg);
-}
-
-.fp-hands.throwing .fp-hands-img {
-  animation: fp-throw 1.4s cubic-bezier(0.12, 0.85, 0.2, 1);
-}
-
-.fp-hands.throwing::after {
-  content: "";
-  position: absolute;
-  left: 30%;
-  right: 30%;
-  top: 0;
-  height: 45%;
-  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.55), transparent 70%);
+.fp-hands.released .held-die {
   opacity: 0;
-  animation: throw-flash 1.4s ease-out;
+  transition: opacity 0.04s linear;
+}
+
+.toss-blur {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  top: 0;
+  height: 55%;
   pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    to top,
+    transparent,
+    rgba(255, 240, 210, 0.18),
+    transparent
+  );
+  mix-blend-mode: screen;
 }
 
-@keyframes fp-throw {
-  0% {
-    transform: translateY(6%) scale(1.02) rotate(2deg);
-  }
-  18% {
-    /* hard wind-up — pull back into frame */
-    transform: translateY(38%) translateX(4%) scale(0.88) rotate(14deg);
-  }
-  32% {
-    /* snap release toward the wall */
-    transform: translateY(-42%) translateX(-3%) scale(1.22) rotate(-16deg);
-  }
-  48% {
-    transform: translateY(-14%) scale(1.08) rotate(-6deg);
-  }
-  68% {
-    transform: translateY(10%) scale(0.96) rotate(3deg);
-  }
-  100% {
-    transform: translateY(4%) scale(1) rotate(-1deg);
-  }
+.fp-hands.throwing .toss-blur {
+  animation: toss-streak 1.55s ease-out both;
 }
 
-@keyframes throw-flash {
-  0%,
-  18% {
-    opacity: 0;
-  }
-  30% {
-    opacity: 1;
-  }
-  48%,
-  100% {
-    opacity: 0;
-  }
+@keyframes photo-idle-l {
+  0%, 100% { transform: translateY(3%) rotate(-1.5deg) scale(1); }
+  50% { transform: translateY(-2%) rotate(1deg) scale(1.02); }
+}
+@keyframes photo-idle-r {
+  0%, 100% { transform: translateY(2%) rotate(1.5deg) scale(1); }
+  50% { transform: translateY(-3%) rotate(-1deg) scale(1.02); }
+}
+
+/* Real street toss: pull back, whip forward, open at the top */
+.fp-hands.throwing .arm-left,
+.fp-hands.throwing .arm-right {
+  animation: none;
+}
+
+.fp-hands.throwing .arm-left {
+  animation: toss-photo-l 1.55s cubic-bezier(0.12, 0.75, 0.2, 1) both;
+}
+.fp-hands.throwing .arm-right {
+  animation: toss-photo-r 1.55s cubic-bezier(0.12, 0.75, 0.2, 1) both;
+}
+
+.fp-hands.throwing .hand-photo {
+  animation: toss-photo-warp 1.55s cubic-bezier(0.12, 0.75, 0.2, 1) both;
+}
+
+@keyframes toss-photo-l {
+  0% { transform: translateY(0) rotate(-1deg) scale(1); }
+  /* gather / wind-up toward body */
+  18% { transform: translateY(34%) translateX(6%) rotate(16deg) scale(0.9); }
+  26% { transform: translateY(38%) translateX(8%) rotate(18deg) scale(0.88); }
+  /* whip toward the wall */
+  40% { transform: translateY(-40%) translateX(-4%) rotate(-20deg) scale(1.14); }
+  /* follow-through open */
+  55% { transform: translateY(-22%) translateX(-2%) rotate(-10deg) scale(1.06); }
+  72% { transform: translateY(8%) rotate(2deg) scale(0.98); }
+  100% { transform: translateY(0) rotate(-1deg) scale(1); }
+}
+
+@keyframes toss-photo-r {
+  0% { transform: translateY(0) rotate(1deg) scale(1); }
+  18% { transform: translateY(36%) translateX(-6%) rotate(-16deg) scale(0.9); }
+  26% { transform: translateY(40%) translateX(-8%) rotate(-18deg) scale(0.88); }
+  40% { transform: translateY(-42%) translateX(4%) rotate(20deg) scale(1.14); }
+  55% { transform: translateY(-22%) translateX(2%) rotate(10deg) scale(1.06); }
+  72% { transform: translateY(8%) rotate(-2deg) scale(0.98); }
+  100% { transform: translateY(0) rotate(1deg) scale(1); }
+}
+
+@keyframes toss-photo-warp {
+  0% { filter: contrast(1.08) saturate(1.1) brightness(1.04); }
+  26% { filter: contrast(1.05) saturate(1) brightness(0.95); }
+  40% { filter: contrast(1.15) saturate(1.2) brightness(1.12) blur(0.4px); }
+  55% { filter: contrast(1.1) saturate(1.15) brightness(1.08); }
+  100% { filter: contrast(1.08) saturate(1.1) brightness(1.04); }
+}
+
+@keyframes toss-streak {
+  0%, 30% { opacity: 0; transform: translateY(20%); }
+  40% { opacity: 0.9; transform: translateY(-10%); }
+  55% { opacity: 0.35; transform: translateY(-30%); }
+  100% { opacity: 0; transform: translateY(-50%); }
+}
+
+@media (max-width: 860px) {
+  .fp-hands { height: 40% !important; }
+  .photo-arm { width: 58%; }
+  .held-die { width: 18px; height: 18px; top: 40%; }
 }
 
 .die .face {
@@ -1719,7 +1761,7 @@ body {
 .history {
   position: absolute;
   left: 50%;
-  bottom: calc(30% + 4.5rem);
+  bottom: calc(36% + 4.5rem);
   transform: translateX(-50%);
   z-index: 16;
   display: flex;
@@ -1757,7 +1799,7 @@ body {
 .controls {
   position: absolute;
   left: 50%;
-  bottom: 30%;
+  bottom: 38%;
   transform: translateX(-50%);
   z-index: 16;
   display: flex;
