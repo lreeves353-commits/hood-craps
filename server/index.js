@@ -36,6 +36,18 @@ function emitRoom(code) {
   io.to(code).emit("state", publicState(room));
 }
 
+/** Socket.IO may pass a payload object where we expect only an ack. */
+function ack(cb, payload) {
+  if (typeof cb === "function") cb(payload);
+}
+
+/** Handlers with no payload: emit("start", cb) or emit("start", {}, cb). */
+function takeAck(a, b) {
+  if (typeof a === "function") return a;
+  if (typeof b === "function") return b;
+  return undefined;
+}
+
 /** Open lobbies + everyone currently connected — for click-to-join. */
 function buildOnlinePayload() {
   const inRoom = new Set();
@@ -193,43 +205,45 @@ io.on("connection", (socket) => {
     sitAtTable(cleanCode, name, cb);
   });
 
-  socket.on("start", (cb) => {
+  socket.on("start", (a, b) => {
+    const cb = takeAck(a, b);
     const code = socketRoom.get(socket.id);
     const room = rooms.get(code);
-    if (!room) return cb?.({ error: "Not in a room." });
+    if (!room) return ack(cb, { error: "Not in a room." });
     const result = startGame(room, socket.id);
-    if (result.error) return cb?.({ error: result.error });
-    cb?.({ ok: true });
+    if (result.error) return ack(cb, { error: result.error });
+    ack(cb, { ok: true });
     emitRoom(code);
     broadcastOnline();
   });
 
-  socket.on("spot", ({ spot }, cb) => {
+  socket.on("spot", ({ spot } = {}, cb) => {
     const code = socketRoom.get(socket.id);
     const room = rooms.get(code);
-    if (!room) return cb?.({ error: "Not in a room." });
+    if (!room) return ack(cb, { error: "Not in a room." });
     const result = setSpot(room, socket.id, spot);
-    if (result.error) return cb?.({ error: result.error });
-    cb?.({ ok: true });
+    if (result.error) return ack(cb, { error: result.error });
+    ack(cb, { ok: true });
     emitRoom(code);
   });
 
-  socket.on("bet", ({ side, amount }, cb) => {
+  socket.on("bet", ({ side, amount } = {}, cb) => {
     const code = socketRoom.get(socket.id);
     const room = rooms.get(code);
-    if (!room) return cb?.({ error: "Not in a room." });
+    if (!room) return ack(cb, { error: "Not in a room." });
     const result = placeBet(room, socket.id, side, amount);
-    if (result.error) return cb?.({ error: result.error });
-    cb?.({ ok: true });
+    if (result.error) return ack(cb, { error: result.error });
+    ack(cb, { ok: true });
     emitRoom(code);
   });
 
-  socket.on("roll", (cb) => {
+  socket.on("roll", (a, b) => {
+    const cb = takeAck(a, b);
     const code = socketRoom.get(socket.id);
     const room = rooms.get(code);
-    if (!room) return cb?.({ error: "Not in a room." });
+    if (!room) return ack(cb, { error: "Not in a room." });
     const result = rollDice(room, socket.id);
-    if (result.error) return cb?.({ error: result.error });
+    if (result.error) return ack(cb, { error: result.error });
 
     io.to(code).emit("dice", result.roll);
     setTimeout(() => {
@@ -238,14 +252,15 @@ io.on("connection", (socket) => {
         io.to(code).emit("finished", { winner: result.winner });
       }
     }, 1400);
-    cb?.({ ok: true });
+    ack(cb, { ok: true });
   });
 
-  socket.on("play-again", (cb) => {
+  socket.on("play-again", (a, b) => {
+    const cb = takeAck(a, b);
     const code = socketRoom.get(socket.id);
     const room = rooms.get(code);
-    if (!room) return cb?.({ error: "Not in a room." });
-    if (socket.id !== room.hostId) return cb?.({ error: "Only host can reset." });
+    if (!room) return ack(cb, { error: "Not in a room." });
+    if (socket.id !== room.hostId) return ack(cb, { error: "Only host can reset." });
 
     for (const p of room.players) {
       p.bankroll = 2500;
@@ -258,7 +273,7 @@ io.on("connection", (socket) => {
     room.history = [];
     room.shooterIndex = 0;
     room.message = "Rematch locked. Host starts when ready.";
-    cb?.({ ok: true });
+    ack(cb, { ok: true });
     emitRoom(code);
   });
 
