@@ -8,6 +8,7 @@ import {
   addPlayer,
   removePlayer,
   startGame,
+  setSpot,
   placeBet,
   rollDice,
   publicState,
@@ -75,6 +76,16 @@ io.on("connection", (socket) => {
     const room = rooms.get(code);
     if (!room) return cb?.({ error: "Not in a room." });
     const result = startGame(room, socket.id);
+    if (result.error) return cb?.({ error: result.error });
+    cb?.({ ok: true });
+    emitRoom(code);
+  });
+
+  socket.on("spot", ({ spot }, cb) => {
+    const code = socketRoom.get(socket.id);
+    const room = rooms.get(code);
+    if (!room) return cb?.({ error: "Not in a room." });
+    const result = setSpot(room, socket.id, spot);
     if (result.error) return cb?.({ error: result.error });
     cb?.({ ok: true });
     emitRoom(code);

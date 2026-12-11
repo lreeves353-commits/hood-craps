@@ -13,20 +13,16 @@
     <link rel="stylesheet" href="/css/style.css" />
   </head>
   <body>
-    <div class="sky" aria-hidden="true"></div>
-    <div class="palm palm-l" aria-hidden="true"></div>
-    <div class="palm palm-r" aria-hidden="true"></div>
-    <div class="neon-grid" aria-hidden="true"></div>
-
     <!-- LANDING -->
     <section id="screen-landing" class="screen active">
+      <div class="landing-bg" aria-hidden="true"></div>
       <div class="hero">
-        <p class="eyebrow">Leonida nights · street rules</p>
+        <p class="eyebrow">Back of the store · street rules</p>
         <h1 class="brand">
           <span class="brand-hood">HOOD</span>
           <span class="brand-craps">CRAPS</span>
         </h1>
-        <p class="tagline">Two dice. Your bankroll. Clean the block.</p>
+        <p class="tagline">Brick wall or handball court. Dice hit the concrete.</p>
         <div class="hero-actions">
           <button type="button" class="btn btn-neon" id="btn-show-create">Create Table</button>
           <button type="button" class="btn btn-ghost" id="btn-show-join">Join Table</button>
@@ -69,28 +65,73 @@
       <div class="layout">
         <aside class="players-rail" id="players-rail"></aside>
 
-        <main class="felt">
-          <div class="felt-glow"></div>
-          <div class="point-banner" id="point-banner">
-            <span>COME OUT</span>
+        <main class="street" id="street" data-spot="brick">
+          <!-- BACK OF 7/11 -->
+          <div class="scene scene-brick" aria-hidden="true">
+            <div class="store-strip">
+              <span class="seven">7</span><span class="eleven">-ELEVEN</span>
+              <span class="open-light">OPEN 24 HRS</span>
+            </div>
+            <div class="brick-wall"></div>
+            <div class="dumpster"></div>
+            <div class="graffiti">NO SNITCHIN</div>
+            <div class="asphalt"></div>
           </div>
 
+          <!-- HANDBALL COURT -->
+          <div class="scene scene-court" aria-hidden="true">
+            <div class="court-sky"></div>
+            <div class="handball-wall">
+              <span class="court-tag">HANDBALL</span>
+            </div>
+            <div class="chain-fence"></div>
+            <div class="court-floor"></div>
+          </div>
+
+          <!-- CROWD — PASS (left) -->
+          <div class="crowd crowd-pass" id="crowd-pass">
+            <div class="person p1"><div class="body"></div><div class="head"></div></div>
+            <div class="person p2"><div class="body"></div><div class="head"></div></div>
+            <div class="person p3"><div class="body"></div><div class="head"></div></div>
+            <div class="person p4"><div class="body"></div><div class="head"></div></div>
+            <div class="yell-stack" id="yells-pass"></div>
+            <div class="side-label">PASS</div>
+          </div>
+
+          <!-- CROWD — DON'T (right) -->
+          <div class="crowd crowd-dont" id="crowd-dont">
+            <div class="person p1"><div class="body"></div><div class="head"></div></div>
+            <div class="person p2"><div class="body"></div><div class="head"></div></div>
+            <div class="person p3"><div class="body"></div><div class="head"></div></div>
+            <div class="person p4"><div class="body"></div><div class="head"></div></div>
+            <div class="yell-stack" id="yells-dont"></div>
+            <div class="side-label">DON'T</div>
+          </div>
+
+          <div class="point-banner" id="point-banner"><span>COME OUT</span></div>
           <div class="message" id="game-message">Waiting…</div>
 
-          <div class="dice-stage" id="dice-stage">
-            <div class="die" id="die1" data-face="1">
-              <span class="pip"></span>
+          <!-- SHOOTER HAND + DICE -->
+          <div class="throw-stage" id="throw-stage">
+            <div class="shooter-arm" id="shooter-arm">
+              <div class="forearm"></div>
+              <div class="hand">
+                <div class="palm"></div>
+                <div class="finger f1"></div>
+                <div class="finger f2"></div>
+                <div class="finger f3"></div>
+                <div class="finger f4"></div>
+                <div class="thumb"></div>
+              </div>
             </div>
-            <div class="die" id="die2" data-face="1">
-              <span class="pip"></span>
+            <div class="dice-stage" id="dice-stage">
+              <div class="die" id="die1" data-face="5"></div>
+              <div class="die" id="die2" data-face="2"></div>
             </div>
           </div>
 
           <div class="history" id="roll-history"></div>
-
-          <div class="controls" id="controls">
-            <!-- filled by client -->
-          </div>
+          <div class="controls" id="controls"></div>
         </main>
       </div>
     </section>

@@ -12,6 +12,27 @@ const formJoin = $("#form-join");
 const toastEl = $("#toast");
 const winnerOverlay = $("#winner-overlay");
 
+const PASS_YELLS = [
+  "LET'S GOOO!",
+  "NATURAL!",
+  "HIT IT!",
+  "MONEY!",
+  "COME ON!",
+  "POINT!",
+  "SHOOTER!",
+  "YEAH!",
+];
+const DONT_YELLS = [
+  "SEVEN OUT!",
+  "CRAPS!",
+  "FADE HIM!",
+  "NOOO!",
+  "DIE!",
+  "BOXCARS!",
+  "SNAKE EYES!",
+  "TAKE IT!",
+];
+
 function toast(msg) {
   toastEl.textContent = msg;
   toastEl.classList.remove("hidden");
@@ -72,15 +93,18 @@ socket.on("state", (s) => {
 
 socket.on("dice", (roll) => {
   rolling = true;
-  animateDice(roll.d1, roll.d2);
+  animateThrow(roll.d1, roll.d2);
   setTimeout(() => {
     rolling = false;
-  }, 1000);
+    yellForRoll(roll);
+  }, 950);
 });
 
 socket.on("finished", ({ winner }) => {
   $("#winner-name").textContent = winner || "Nobody";
   winnerOverlay.classList.remove("hidden");
+  burstYells("pass", 4);
+  burstYells("dont", 4);
 });
 
 $("#btn-rematch").addEventListener("click", () => {
@@ -103,34 +127,95 @@ function renderDie(el, n) {
   el.dataset.face = String(n);
 }
 
-function animateDice(d1, d2) {
+function animateThrow(d1, d2) {
+  const arm = $("#shooter-arm");
   const die1 = $("#die1");
   const die2 = $("#die2");
-  die1.classList.remove("rolling");
-  die2.classList.remove("rolling");
-  void die1.offsetWidth;
-  die1.classList.add("rolling");
-  die2.classList.add("rolling");
+
+  arm.classList.remove("throwing");
+  die1.classList.remove("rolling", "flying");
+  die2.classList.remove("rolling", "flying");
+  void arm.offsetWidth;
+
+  arm.classList.add("throwing");
+  die1.classList.add("flying", "rolling");
+  die2.classList.add("flying", "rolling");
 
   const scramble = setInterval(() => {
     renderDie(die1, 1 + Math.floor(Math.random() * 6));
     renderDie(die2, 1 + Math.floor(Math.random() * 6));
-  }, 80);
+  }, 70);
 
   setTimeout(() => {
     clearInterval(scramble);
     renderDie(die1, d1);
     renderDie(die2, d2);
-  }, 900);
+    arm.classList.remove("throwing");
+    die1.classList.remove("flying", "rolling");
+    die2.classList.remove("flying", "rolling");
+  }, 950);
+}
+
+function spawnYell(side, text) {
+  const stack = side === "pass" ? $("#yells-pass") : $("#yells-dont");
+  const crowd = side === "pass" ? $("#crowd-pass") : $("#crowd-dont");
+  if (!stack || !crowd) return;
+
+  crowd.classList.add("yelling");
+  clearTimeout(crowd._yellT);
+  crowd._yellT = setTimeout(() => crowd.classList.remove("yelling"), 900);
+
+  const el = document.createElement("div");
+  el.className = "yell";
+  el.textContent = text;
+  el.style.left = `${20 + Math.random() * 60}%`;
+  el.style.bottom = `${Math.random() * 20}px`;
+  stack.appendChild(el);
+  setTimeout(() => el.remove(), 1700);
+}
+
+function burstYells(side, count = 3) {
+  const list = side === "pass" ? PASS_YELLS : DONT_YELLS;
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      spawnYell(side, list[Math.floor(Math.random() * list.length)]);
+    }, i * 180);
+  }
+}
+
+function yellForRoll(roll) {
+  const total = roll.total;
+  const point = state?.point;
+
+  if (total === 7 || total === 11) {
+    burstYells("pass", 4);
+    burstYells("dont", 2);
+  } else if (total === 2 || total === 3 || total === 12) {
+    burstYells("dont", 4);
+    burstYells("pass", 2);
+  } else if (point && total === point) {
+    burstYells("pass", 4);
+  } else if (point && total === 7) {
+    burstYells("dont", 4);
+  } else {
+    burstYells("pass", 2);
+    burstYells("dont", 2);
+  }
 }
 
 function money(n) {
   return "$" + Number(n).toLocaleString("en-US");
 }
 
+function applySpot() {
+  const spot = state?.spot || "brick";
+  $("#street")?.setAttribute("data-spot", spot);
+}
+
 function render() {
   if (!state) return;
 
+  applySpot();
   $("#room-code").textContent = state.code;
   $("#game-message").textContent = state.message;
   $("#round-label").textContent =
@@ -216,16 +301,37 @@ function renderControls() {
   const me = state.players.find((p) => p.id === myId);
   const isHost = me?.isHost;
   const isShooter = me?.isShooter;
+  const spot = state.spot || "brick";
 
   if (state.phase === "lobby") {
     box.innerHTML = `
-      <p class="status-line">${state.players.length} hustler${state.players.length === 1 ? "" : "s"} at the table · share code <strong style="color:var(--neon-cyan)">${state.code}</strong></p>
+      <p class="status-line">${state.players.length} hustler${state.players.length === 1 ? "" : "s"} · code <strong style="color:var(--neon-yellow)">${state.code}</strong></p>
       ${
         isHost
-          ? `<button type="button" class="btn btn-neon" id="btn-start" ${state.players.length < 2 ? "disabled" : ""}>Start Game</button>
-             <p class="status-line">Need 2+ players</p>`
-          : `<p class="status-line">Waiting on host to start…</p>`
+          ? `<div class="spot-row">
+              <button type="button" class="btn-spot ${spot === "brick" ? "active" : ""}" data-spot="brick">
+                Back of 7‑Eleven
+                <small>Brick wall · dumpster</small>
+              </button>
+              <button type="button" class="btn-spot ${spot === "court" ? "active" : ""}" data-spot="court">
+                Handball Court
+                <small>Blue wall · fence</small>
+              </button>
+            </div>
+            <button type="button" class="btn btn-neon" id="btn-start" ${state.players.length < 2 ? "disabled" : ""}>Start Game</button>
+            <p class="status-line">Need 2+ players · pick the spot</p>`
+          : `<p class="status-line">Spot: <strong style="color:var(--neon-yellow)">${spot === "brick" ? "Back of 7‑Eleven" : "Handball Court"}</strong></p>
+             <p class="status-line">Waiting on host to start…</p>`
       }`;
+
+    box.querySelectorAll("[data-spot]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        socket.emit("spot", { spot: btn.dataset.spot }, (res) => {
+          if (res?.error) toast(res.error);
+        });
+      });
+    });
+
     $("#btn-start")?.addEventListener("click", () => {
       socket.emit("start", (res) => {
         if (res?.error) toast(res.error);
@@ -247,7 +353,6 @@ function renderControls() {
     return;
   }
 
-  // betting / rolling
   const canBet =
     state.phase === "betting" && me && me.bankroll >= state.minBet && !me.bet;
   const canRoll =
@@ -272,22 +377,22 @@ function renderControls() {
         <button type="button" class="btn btn-pass" id="btn-pass">Pass Line</button>
         <button type="button" class="btn btn-dont" id="btn-dont">Don't Pass</button>
       </div>
-      <p class="status-line">Pass = with shooter · Don't = fade the shooter</p>`;
+      <p class="status-line">Pass = left crowd · Don't = right crowd</p>`;
   } else if (me?.bet) {
     const side = me.bet.side === "pass" ? "Pass Line" : "Don't Pass";
     html += `<p class="status-line">You're on ${side} for ${money(me.bet.amount)}</p>`;
   } else if (me && me.bankroll < state.minBet) {
-    html += `<p class="status-line">You're broke — watch the table</p>`;
+    html += `<p class="status-line">You're broke — watch the block</p>`;
   }
 
   if (isShooter) {
     html += `
       <button type="button" class="btn btn-roll" id="btn-roll" ${canRoll ? "" : "disabled"}>
-        Roll the Dice
+        Throw the Dice
       </button>
       ${canRoll ? "" : `<p class="status-line">Waiting for all bets…</p>`}`;
   } else if (state.phase === "betting") {
-    html += `<p class="status-line">${escapeHtml(state.players.find((p) => p.isShooter)?.name || "Shooter")} has the dice</p>`;
+    html += `<p class="status-line">${escapeHtml(state.players.find((p) => p.isShooter)?.name || "Shooter")} got the dice</p>`;
   }
 
   box.innerHTML = html;
@@ -323,6 +428,14 @@ function escapeHtml(str) {
     .replace(/"/g, "&quot;");
 }
 
-// Initial dice faces
 renderDie($("#die1"), 5);
 renderDie($("#die2"), 2);
+
+// ambient crowd chatter
+setInterval(() => {
+  if (!gameScreen.classList.contains("active") || rolling) return;
+  if (Math.random() > 0.45) return;
+  const side = Math.random() > 0.5 ? "pass" : "dont";
+  const list = side === "pass" ? PASS_YELLS : DONT_YELLS;
+  spawnYell(side, list[Math.floor(Math.random() * list.length)]);
+}, 4200);

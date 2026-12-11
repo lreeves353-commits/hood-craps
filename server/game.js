@@ -7,6 +7,7 @@ export function createRoom(code, hostId) {
     code,
     hostId,
     phase: "lobby", // lobby | betting | rolling | resolve | finished
+    spot: "brick", // brick = back of 7/11 · court = handball court
     players: [],
     shooterIndex: 0,
     point: null,
@@ -16,6 +17,18 @@ export function createRoom(code, hostId) {
     betsLocked: false,
     history: [],
   };
+}
+
+export function setSpot(room, requesterId, spot) {
+  if (requesterId !== room.hostId) return { error: "Only the host picks the spot." };
+  if (room.phase !== "lobby") return { error: "Spot is locked once the game starts." };
+  if (spot !== "brick" && spot !== "court") return { error: "Pick brick or court." };
+  room.spot = spot;
+  room.message =
+    spot === "brick"
+      ? "Back of the 7-Eleven. Brick wall. Place is live."
+      : "Handball court. Blue wall. Place is live.";
+  return { ok: true };
 }
 
 export function addPlayer(room, id, name) {
@@ -216,6 +229,7 @@ export function publicState(room) {
     code: room.code,
     hostId: room.hostId,
     phase: room.phase,
+    spot: room.spot || "brick",
     point: room.point,
     lastRoll: room.lastRoll,
     message: room.message,
