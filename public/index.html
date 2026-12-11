@@ -137,38 +137,18 @@
             <div class="die" id="die2" data-face="2"></div>
           </div>
 
-          <!-- 3D articulated shooter hands -->
+          <!-- Quality 3D shooter hand (rendered clip) — cups both dice and tosses -->
           <div class="fp-hands" id="fp-hands" aria-hidden="true">
-            <div class="hand3d arm-left">
-              <div class="h3-forearm">
-                <div class="h3-sleeve"></div>
-                <div class="h3-wrist">
-                  <div class="h3-palm">
-                    <span class="h3-die"></span>
-                    <span class="h3-thumb"><i class="seg s1"></i><i class="seg s2"></i></span>
-                    <span class="h3-digit d1"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                    <span class="h3-digit d2"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                    <span class="h3-digit d3"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                    <span class="h3-digit d4"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div class="hand3d arm-right">
-              <div class="h3-forearm">
-                <div class="h3-sleeve"></div>
-                <div class="h3-wrist">
-                  <div class="h3-palm">
-                    <span class="h3-die"></span>
-                    <span class="h3-thumb"><i class="seg s1"></i><i class="seg s2"></i></span>
-                    <span class="h3-digit d1"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                    <span class="h3-digit d2"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                    <span class="h3-digit d3"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                    <span class="h3-digit d4"><i class="seg s1"></i><i class="seg s2"></i><i class="seg s3"></i></span>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <video
+              id="hand3d-video"
+              class="hand3d-video"
+              src="/assets/hand-toss-3d.mp4?v=2"
+              muted
+              playsinline
+              preload="auto"
+              aria-hidden="true"
+            ></video>
+            <canvas id="hand3d-canvas" class="hand3d-canvas" hidden></canvas>
             <div class="toss-blur" aria-hidden="true"></div>
           </div>
 

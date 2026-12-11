@@ -1,3 +1,5 @@
+import { initHand3d, playThrow } from "./hand3d.js";
+
 const socket = io({
   transports: ["polling", "websocket"],
   upgrade: true,
@@ -9,6 +11,7 @@ let myId = null;
 let state = null;
 let rolling = false;
 let online = { tables: [], idle: [] };
+let handReady = false;
 
 const $ = (sel) => document.querySelector(sel);
 const landing = $("#screen-landing");
@@ -269,6 +272,8 @@ function renderOnline(payload) {
 function enterGame() {
   landing.classList.remove("active");
   gameScreen.classList.add("active");
+  // Boot the 3D hand once the game view is visible so the canvas has size
+  requestAnimationFrame(() => ensureHand3d());
 }
 
 socket.on("online", (payload) => {
@@ -331,7 +336,17 @@ function renderDie(el, n) {
   el.dataset.face = String(n);
 }
 
+function ensureHand3d() {
+  if (handReady) return;
+  const video = $("#hand3d-video");
+  const canvas = $("#hand3d-canvas");
+  if (!video && !canvas) return;
+  initHand3d(canvas);
+  handReady = true;
+}
+
 function animateThrow(d1, d2) {
+  ensureHand3d();
   const hands = $("#fp-hands");
   const stage = $("#dice-stage");
   const street = $("#street");
@@ -348,20 +363,21 @@ function animateThrow(d1, d2) {
   void hands?.offsetWidth;
   void stage?.offsetWidth;
 
-  // Cup → wind-up → snap → fingers open → dice leave palms into the wall
+  // Hide 2D dice until the 3D hand opens and releases both together
   die1.classList.add("hidden-die");
   die2.classList.add("hidden-die");
   hands?.classList.add("throwing");
 
-  // Dice stay in palms until the snap release (~420ms)
-  setTimeout(() => {
+  const launchDice = () => {
     hands?.classList.add("released");
     stage?.classList.add("throwing");
     die1.classList.remove("hidden-die");
     die2.classList.remove("hidden-die");
     die1.classList.add("flying", "rolling");
     die2.classList.add("flying", "rolling");
-  }, 420);
+  };
+
+  playThrow({ onDiceRelease: launchDice });
 
   const scramble = setInterval(() => {
     if (die1.classList.contains("hidden-die")) return;
