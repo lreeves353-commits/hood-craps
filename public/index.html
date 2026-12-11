@@ -137,18 +137,18 @@
             <div class="die" id="die2" data-face="2"></div>
           </div>
 
-          <!-- Quality 3D shooter hand (rendered clip) — cups both dice and tosses -->
+          <!-- Quality 3D shooter hand (keyed clip on canvas) -->
           <div class="fp-hands" id="fp-hands" aria-hidden="true">
             <video
               id="hand3d-video"
-              class="hand3d-video"
-              src="/assets/hand-toss-3d.mp4?v=2"
+              class="hand3d-video-hidden"
+              src="/assets/hand-toss-3d.mp4?v=4"
               muted
               playsinline
               preload="auto"
               aria-hidden="true"
             ></video>
-            <canvas id="hand3d-canvas" class="hand3d-canvas" hidden></canvas>
+            <canvas id="hand3d-canvas" class="hand3d-canvas"></canvas>
             <div class="toss-blur" aria-hidden="true"></div>
           </div>
 

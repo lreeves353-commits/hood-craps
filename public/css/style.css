@@ -618,7 +618,7 @@ body {
     display: none !important;
   }
   .fp-hands {
-    height: 48% !important;
+    height: 40% !important;
   }
   .controls {
     bottom: 40% !important;
@@ -1356,15 +1356,15 @@ body {
 
 @keyframes stage-to-wall {
   0% {
-    top: 68%;
+    top: 82%;
     left: 50%;
-    transform: translate(-50%, 0) scale(0.38);
+    transform: translate(-50%, 0) scale(0.28);
     opacity: 1;
   }
   /* leave the single cupped hand together */
   16% {
-    top: 48%;
-    transform: translate(-50%, -25%) scale(0.7);
+    top: 55%;
+    transform: translate(-50%, -20%) scale(0.62);
   }
   /* slam into the wall */
   42% {
@@ -1461,50 +1461,60 @@ body {
   }
 }
 
-/* —— Quality 3D shooter hand (cinematic clip + WebGL fallback) —— */
+/* —— Quality 3D shooter hand (keyed cinematic clip on canvas) —— */
 .fp-hands {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 58%;
+  height: 42%;
   z-index: 18;
   pointer-events: none;
-  overflow: visible;
+  overflow: hidden;
 }
 
 .hand3d-video,
+.hand3d-video-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
 .hand3d-canvas {
   position: absolute;
-  left: -6%;
-  right: -6%;
-  bottom: -4%;
-  width: 112%;
-  height: 108%;
+  left: 50%;
+  bottom: -2%;
+  width: min(420px, 96%);
+  height: 100%;
+  transform: translateX(-50%);
   display: block;
-  object-fit: cover;
-  object-position: center 70%;
-  /* Knock out black plate; soft top fade into the street */
-  mix-blend-mode: screen;
-  filter: contrast(1.08) saturate(1.05);
+  /* Solid keyed hand — no screen blend ghosting */
+  filter: contrast(1.06) saturate(1.08) drop-shadow(0 14px 22px rgba(0, 0, 0, 0.55));
   -webkit-mask-image: linear-gradient(
     to top,
     #000 0%,
-    #000 55%,
-    rgba(0, 0, 0, 0.75) 78%,
+    #000 72%,
+    rgba(0, 0, 0, 0.85) 88%,
     transparent 100%
   );
   mask-image: linear-gradient(
     to top,
     #000 0%,
-    #000 55%,
-    rgba(0, 0, 0, 0.75) 78%,
+    #000 72%,
+    rgba(0, 0, 0, 0.85) 88%,
     transparent 100%
   );
 }
 
 .hand3d-canvas[hidden] {
   display: none;
+}
+
+.fp-hands.throwing .hand3d-canvas {
+  filter: contrast(1.1) saturate(1.12) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.5));
 }
 
 .toss-blur {
@@ -1532,7 +1542,10 @@ body {
 
 @media (max-width: 860px) {
   .fp-hands {
-    height: 48% !important;
+    height: 40% !important;
+  }
+  .hand3d-canvas {
+    width: min(380px, 98%);
   }
 }
 

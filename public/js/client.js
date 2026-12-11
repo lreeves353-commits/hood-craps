@@ -1,4 +1,4 @@
-import { initHand3d, playThrow } from "./hand3d.js";
+import { initHand3d, playThrow, parkHandOpen } from "./hand3d.js";
 
 const socket = io({
   transports: ["polling", "websocket"],
@@ -338,10 +338,12 @@ function renderDie(el, n) {
 
 function ensureHand3d() {
   if (handReady) return;
-  const video = $("#hand3d-video");
   const canvas = $("#hand3d-canvas");
-  if (!video && !canvas) return;
+  if (!canvas) return;
   initHand3d(canvas);
+  // Don't show wall dice while the palm is holding the rock
+  $("#die1")?.classList.add("hidden-die");
+  $("#die2")?.classList.add("hidden-die");
   handReady = true;
 }
 
@@ -368,6 +370,13 @@ function animateThrow(d1, d2) {
   die2.classList.add("hidden-die");
   hands?.classList.add("throwing");
 
+  const scramble = setInterval(() => {
+    if (die1.classList.contains("hidden-die")) return;
+    renderDie(die1, 1 + Math.floor(Math.random() * 6));
+    renderDie(die2, 1 + Math.floor(Math.random() * 6));
+  }, 50);
+
+  // Flight timeline starts when the 3D hand actually opens (not a fixed clock)
   const launchDice = () => {
     hands?.classList.add("released");
     stage?.classList.add("throwing");
@@ -375,41 +384,32 @@ function animateThrow(d1, d2) {
     die2.classList.remove("hidden-die");
     die1.classList.add("flying", "rolling");
     die2.classList.add("flying", "rolling");
+
+    setTimeout(() => hands?.classList.add("follow"), 40);
+
+    setTimeout(() => {
+      stage?.classList.add("impact");
+      street?.classList.add("wall-shake");
+      hit?.classList.add("flash");
+    }, 320);
+
+    setTimeout(() => stage?.classList.add("settle"), 480);
+
+    setTimeout(() => {
+      clearInterval(scramble);
+      renderDie(die1, d1);
+      renderDie(die2, d2);
+      hands?.classList.remove("throwing", "released", "follow");
+      stage?.classList.remove("throwing", "impact", "settle");
+      street?.classList.remove("wall-shake");
+      hit?.classList.remove("flash");
+      die1.classList.remove("flying", "rolling", "hidden-die");
+      die2.classList.remove("flying", "rolling", "hidden-die");
+      parkHandOpen();
+    }, 980);
   };
 
   playThrow({ onDiceRelease: launchDice });
-
-  const scramble = setInterval(() => {
-    if (die1.classList.contains("hidden-die")) return;
-    renderDie(die1, 1 + Math.floor(Math.random() * 6));
-    renderDie(die2, 1 + Math.floor(Math.random() * 6));
-  }, 50);
-
-  setTimeout(() => {
-    hands?.classList.add("follow");
-  }, 700);
-
-  setTimeout(() => {
-    stage?.classList.add("impact");
-    street?.classList.add("wall-shake");
-    hit?.classList.add("flash");
-  }, 880);
-
-  setTimeout(() => {
-    stage?.classList.add("settle");
-  }, 1040);
-
-  setTimeout(() => {
-    clearInterval(scramble);
-    renderDie(die1, d1);
-    renderDie(die2, d2);
-    hands?.classList.remove("throwing", "released", "follow");
-    stage?.classList.remove("throwing", "impact", "settle");
-    street?.classList.remove("wall-shake");
-    hit?.classList.remove("flash");
-    die1.classList.remove("flying", "rolling", "hidden-die");
-    die2.classList.remove("flying", "rolling", "hidden-die");
-  }, 1550);
 }
 
 function spawnYell(side, text) {
