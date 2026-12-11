@@ -81,7 +81,8 @@ function showLanding() {
 
 function showForms(which) {
   $(".hero").classList.add("hidden");
-  $("#online-board")?.classList.add("hidden");
+  // Keep the online board visible so people can still click-to-join
+  $("#online-board")?.classList.remove("hidden");
   formCreate.classList.toggle("hidden", which !== "create");
   formJoin.classList.toggle("hidden", which !== "join");
   const name = streetName();
@@ -146,11 +147,13 @@ function renderOnline(payload) {
   const tables = online.tables || [];
   const idle = online.idle || [];
   const people =
-    tables.reduce((n, t) => n + (t.players?.length || 0), 0) + idle.length;
+    typeof online.connected === "number"
+      ? online.connected
+      : tables.reduce((n, t) => n + (t.players?.length || 0), 0) + idle.length;
   if (countEl) countEl.textContent = String(people);
 
   if (!tables.length && !idle.length) {
-    list.innerHTML = `<p class="online-empty">Nobody on the block yet. Create a table.</p>`;
+    list.innerHTML = `<p class="online-empty">Nobody on the block yet. Type your name, then Create Table.</p>`;
     return;
   }
 
@@ -158,7 +161,7 @@ function renderOnline(payload) {
   for (const table of tables) {
     const spotLabel = table.spot === "court" ? "Handball court" : "7‑Eleven";
     const status = table.joinable
-      ? `<span class="joinable">Open · click to join</span>`
+      ? `<span class="joinable">Open · click a player to join</span>`
       : `<span class="locked">In game</span>`;
     html += `<div class="online-table ${table.joinable ? "" : "in-game"}">
       <div class="online-table-meta">
@@ -167,12 +170,14 @@ function renderOnline(payload) {
       </div>
       <div class="online-players">`;
     for (const p of table.players) {
-      const disabled = !table.joinable || p.id === myId ? "disabled" : "";
+      const isMe = p.id === socket.id || p.id === myId;
+      const disabled = !table.joinable || isMe ? "disabled" : "";
       const host = p.isHost ? `<span class="tag">Host</span>` : "";
-      html += `<button type="button" class="online-player" style="--pc:${p.color}" data-join-player="${p.id}" ${disabled}>
+      const you = isMe ? `<span class="tag">You</span>` : "";
+      html += `<button type="button" class="online-player" style="--pc:${p.color || "var(--neon-orange)"}" data-join-player="${p.id}" ${disabled} title="${table.joinable && !isMe ? "Join this table" : ""}">
         <span class="dot" aria-hidden="true"></span>
         ${escapeHtml(p.name)}
-        ${host}
+        ${host}${you}
       </button>`;
     }
     html += `</div></div>`;
@@ -180,12 +185,14 @@ function renderOnline(payload) {
 
   if (idle.length) {
     html += `<div class="online-idle">
-      <div class="online-idle-label">Looking around</div>
+      <div class="online-idle-label">On the landing · not at a table</div>
       <div class="online-players">`;
     for (const p of idle) {
-      html += `<button type="button" class="online-player" disabled title="Not at a table yet">
+      const isMe = p.id === socket.id;
+      const label = isMe ? `${p.name} (you)` : p.name;
+      html += `<button type="button" class="online-player" disabled title="${isMe ? "That's you" : "Not at a table yet"}">
         <span class="dot" aria-hidden="true"></span>
-        ${escapeHtml(p.name)}
+        ${escapeHtml(label)}
       </button>`;
     }
     html += `</div></div>`;

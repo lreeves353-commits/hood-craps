@@ -66,16 +66,29 @@ function buildOnlinePayload() {
   const idle = [];
   for (const [id, info] of presence) {
     if (inRoom.has(id)) continue;
-    if (!info?.name) continue;
-    idle.push({ id, name: info.name });
+    const name = String(info?.name || "").trim();
+    idle.push({
+      id,
+      name: name || "Hustler",
+      unnamed: !name,
+    });
   }
 
-  return { tables, idle, updatedAt: Date.now() };
+  return {
+    tables,
+    idle,
+    connected: presence.size,
+    updatedAt: Date.now(),
+  };
 }
 
 function broadcastOnline() {
   io.emit("online", buildOnlinePayload());
 }
+
+app.get("/api/online", (_req, res) => {
+  res.json(buildOnlinePayload());
+});
 
 io.on("connection", (socket) => {
   presence.set(socket.id, { name: "" });

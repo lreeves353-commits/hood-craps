@@ -185,13 +185,19 @@ body {
 }
 
 .online-board {
-  margin: 2rem auto 0;
+  position: relative;
+  z-index: 2;
+  margin: 1.5rem auto 0;
   width: min(100%, 420px);
   text-align: left;
-  background: rgba(6, 3, 4, 0.78);
-  border: 1px solid rgba(255, 107, 44, 0.35);
+  background: rgba(6, 3, 4, 0.9);
+  border: 1px solid rgba(255, 107, 44, 0.45);
   padding: 1rem 1.05rem 1.1rem;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.online-board.hidden {
+  display: none;
 }
 
 .online-head {
