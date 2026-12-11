@@ -12,6 +12,17 @@ let state = null;
 let rolling = false;
 let online = { tables: [], idle: [] };
 let handReady = false;
+let scrambleTimer = null;
+let throwTimers = [];
+
+function clearThrowTimers() {
+  if (scrambleTimer != null) {
+    clearInterval(scrambleTimer);
+    scrambleTimer = null;
+  }
+  for (const id of throwTimers) clearTimeout(id);
+  throwTimers = [];
+}
 
 const $ = (sel) => document.querySelector(sel);
 const landing = $("#screen-landing");
@@ -305,11 +316,18 @@ socket.on("dice", (roll) => {
   // Keep the result readable — don't let the status chip sit on the wall dice
   const msg = $("#game-message");
   if (msg) msg.textContent = "";
-  animateThrow(roll.d1, roll.d2);
-  setTimeout(() => {
+  animateThrow(roll.d1, roll.d2, () => {
     rolling = false;
     yellForRoll(roll);
-  }, 1600);
+    // Lock final faces in case a late state render raced the settle
+    if (state?.lastRoll) {
+      renderDie($("#die1"), state.lastRoll.d1);
+      renderDie($("#die2"), state.lastRoll.d2);
+    } else {
+      renderDie($("#die1"), roll.d1);
+      renderDie($("#die2"), roll.d2);
+    }
+  });
 });
 
 socket.on("finished", ({ winner }) => {
@@ -350,7 +368,8 @@ function ensureHand3d() {
   handReady = true;
 }
 
-function animateThrow(d1, d2) {
+function animateThrow(d1, d2, onDone) {
+  clearThrowTimers();
   ensureHand3d();
   const hands = $("#fp-hands");
   const stage = $("#dice-stage");
@@ -373,11 +392,10 @@ function animateThrow(d1, d2) {
   die2.classList.add("hidden-die");
   hands?.classList.add("throwing");
 
-  const scramble = setInterval(() => {
-    if (die1.classList.contains("hidden-die")) return;
-    renderDie(die1, 1 + Math.floor(Math.random() * 6));
-    renderDie(die2, 1 + Math.floor(Math.random() * 6));
-  }, 50);
+  const track = (id) => {
+    throwTimers.push(id);
+    return id;
+  };
 
   // Flight timeline starts when the 3D hand actually opens (not a fixed clock)
   const launchDice = () => {
@@ -388,28 +406,42 @@ function animateThrow(d1, d2) {
     die1.classList.add("flying", "rolling");
     die2.classList.add("flying", "rolling");
 
-    setTimeout(() => hands?.classList.add("follow"), 40);
+    // Scramble only while dice are in flight — never after settle
+    scrambleTimer = setInterval(() => {
+      renderDie(die1, 1 + Math.floor(Math.random() * 6));
+      renderDie(die2, 1 + Math.floor(Math.random() * 6));
+    }, 50);
 
-    setTimeout(() => {
-      stage?.classList.add("impact");
-      street?.classList.add("wall-shake");
-      hit?.classList.add("flash");
-    }, 320);
+    track(setTimeout(() => hands?.classList.add("follow"), 40));
 
-    setTimeout(() => stage?.classList.add("settle"), 480);
+    track(
+      setTimeout(() => {
+        stage?.classList.add("impact");
+        street?.classList.add("wall-shake");
+        hit?.classList.add("flash");
+      }, 320)
+    );
 
-    setTimeout(() => {
-      clearInterval(scramble);
-      renderDie(die1, d1);
-      renderDie(die2, d2);
-      hands?.classList.remove("throwing", "released", "follow");
-      stage?.classList.remove("throwing", "impact", "settle");
-      street?.classList.remove("wall-shake");
-      hit?.classList.remove("flash");
-      die1.classList.remove("flying", "rolling", "hidden-die");
-      die2.classList.remove("flying", "rolling", "hidden-die");
-      parkHandOpen();
-    }, 980);
+    track(setTimeout(() => stage?.classList.add("settle"), 480));
+
+    track(
+      setTimeout(() => {
+        if (scrambleTimer != null) {
+          clearInterval(scrambleTimer);
+          scrambleTimer = null;
+        }
+        renderDie(die1, d1);
+        renderDie(die2, d2);
+        hands?.classList.remove("throwing", "released", "follow");
+        stage?.classList.remove("throwing", "impact", "settle");
+        street?.classList.remove("wall-shake");
+        hit?.classList.remove("flash");
+        die1.classList.remove("flying", "rolling", "hidden-die");
+        die2.classList.remove("flying", "rolling", "hidden-die");
+        parkHandOpen();
+        onDone?.();
+      }, 980)
+    );
   };
 
   playThrow({ onDiceRelease: launchDice });
