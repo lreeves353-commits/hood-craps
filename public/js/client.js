@@ -15,6 +15,14 @@ let handReady = false;
 let scrambleTimer = null;
 let throwTimers = [];
 
+/** Phone shake → throw (when you're the shooter and bets are locked). */
+let shakeMotionOk = false;
+let shakeListening = false;
+let lastShakeAt = 0;
+let lastAccel = null;
+const SHAKE_DELTA = 22;
+const SHAKE_COOLDOWN_MS = 1400;
+
 function clearThrowTimers() {
   if (scrambleTimer != null) {
     clearInterval(scrambleTimer);
@@ -22,6 +30,90 @@ function clearThrowTimers() {
   }
   for (const id of throwTimers) clearTimeout(id);
   throwTimers = [];
+}
+
+function shooterCanRollNow() {
+  if (!state || rolling) return false;
+  const me = state.players?.find((p) => p.id === myId);
+  if (!me?.isShooter || state.phase !== "betting") return false;
+  return state.players
+    .filter((p) => p.bankroll >= state.minBet && p.connected)
+    .every((p) => p.bet);
+}
+
+function tryRollDice() {
+  if (!shooterCanRollNow()) return false;
+  socket.emit("roll", (res) => {
+    if (res?.error) toast(res.error);
+  });
+  return true;
+}
+
+function needsShakePermission() {
+  return (
+    typeof DeviceMotionEvent !== "undefined" &&
+    typeof DeviceMotionEvent.requestPermission === "function" &&
+    !shakeMotionOk
+  );
+}
+
+function onDeviceMotion(e) {
+  if (!shakeMotionOk || !shooterCanRollNow()) return;
+  const a = e.accelerationIncludingGravity || e.acceleration;
+  if (!a || a.x == null || a.y == null || a.z == null) return;
+
+  const now = Date.now();
+  if (lastAccel) {
+    const delta =
+      Math.abs(a.x - lastAccel.x) +
+      Math.abs(a.y - lastAccel.y) +
+      Math.abs(a.z - lastAccel.z);
+    if (delta > SHAKE_DELTA && now - lastShakeAt > SHAKE_COOLDOWN_MS) {
+      lastShakeAt = now;
+      if (navigator.vibrate) navigator.vibrate(40);
+      tryRollDice();
+    }
+  }
+  lastAccel = { x: a.x, y: a.y, z: a.z };
+}
+
+function startShakeListening() {
+  if (shakeListening) return;
+  window.addEventListener("devicemotion", onDeviceMotion, { passive: true });
+  shakeListening = true;
+  shakeMotionOk = true;
+}
+
+async function enableShakeThrow() {
+  try {
+    if (
+      typeof DeviceMotionEvent !== "undefined" &&
+      typeof DeviceMotionEvent.requestPermission === "function"
+    ) {
+      const result = await DeviceMotionEvent.requestPermission();
+      if (result !== "granted") {
+        toast("Shake blocked — allow motion in Safari settings.");
+        return false;
+      }
+    } else if (typeof DeviceMotionEvent === "undefined") {
+      toast("This phone browser doesn't expose shake.");
+      return false;
+    }
+    startShakeListening();
+    toast("Shake on — whip the phone to throw.");
+    return true;
+  } catch {
+    toast("Couldn't enable shake on this device.");
+    return false;
+  }
+}
+
+// Android / desktop with sensors: listen immediately (no permission prompt)
+if (
+  typeof DeviceMotionEvent !== "undefined" &&
+  typeof DeviceMotionEvent.requestPermission !== "function"
+) {
+  startShakeListening();
 }
 
 const $ = (sel) => document.querySelector(sel);
@@ -706,10 +798,21 @@ function renderControls() {
   }
 
   if (isShooter) {
+    const shakeHint =
+      canRoll && shakeMotionOk
+        ? "Throw the Dice · or shake"
+        : canRoll
+          ? "Throw the Dice"
+          : "Waiting on bets…";
     html += `
       <button type="button" class="btn btn-roll" id="btn-roll" ${canRoll ? "" : "disabled"}>
-        ${canRoll ? "Throw the Dice" : "Waiting on bets…"}
+        ${shakeHint}
       </button>`;
+    if (canRoll && needsShakePermission()) {
+      html += `<button type="button" class="btn btn-ghost" id="btn-enable-shake">Enable shake throw</button>`;
+    } else if (canRoll && shakeMotionOk) {
+      html += `<p class="status-line shake-hint">Shake your phone to throw</p>`;
+    }
   }
 
   box.innerHTML = html;
@@ -724,9 +827,11 @@ function renderControls() {
   $("#btn-pass")?.addEventListener("click", () => placeBet("pass"));
   $("#btn-dont")?.addEventListener("click", () => placeBet("dont"));
   $("#btn-roll")?.addEventListener("click", () => {
-    socket.emit("roll", (res) => {
-      if (res?.error) toast(res.error);
-    });
+    tryRollDice();
+  });
+  $("#btn-enable-shake")?.addEventListener("click", async () => {
+    const ok = await enableShakeThrow();
+    if (ok) renderControls();
   });
 }
 
