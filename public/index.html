@@ -17,12 +17,12 @@
     <section id="screen-landing" class="screen active">
       <div class="landing-bg" aria-hidden="true"></div>
       <div class="hero">
-        <p class="eyebrow">Back of the store · street rules</p>
+        <p class="eyebrow">First person · street rules</p>
         <h1 class="brand">
           <span class="brand-hood">HOOD</span>
           <span class="brand-craps">CRAPS</span>
         </h1>
-        <p class="tagline">Brick wall or handball court. Dice hit the concrete.</p>
+        <p class="tagline">You're the shooter. Pick the block. Throw the rock.</p>
         <div class="hero-actions">
           <button type="button" class="btn btn-neon" id="btn-show-create">Create Table</button>
           <button type="button" class="btn btn-ghost" id="btn-show-join">Join Table</button>
@@ -54,7 +54,7 @@
       </form>
     </section>
 
-    <!-- LOBBY / GAME -->
+    <!-- FIRST-PERSON GAME -->
     <section id="screen-game" class="screen">
       <header class="topbar">
         <div class="brand-mini">HOOD <em>CRAPS</em></div>
@@ -65,7 +65,10 @@
       <div class="layout">
         <aside class="players-rail" id="players-rail"></aside>
 
-        <main class="street" id="street" data-spot="brick">
+        <main class="street fp-view" id="street" data-spot="brick">
+          <div class="vignette" aria-hidden="true"></div>
+          <div class="film-grain" aria-hidden="true"></div>
+
           <!-- BACK OF 7/11 -->
           <div class="scene scene-brick" aria-hidden="true">
             <div class="store-strip">
@@ -75,7 +78,7 @@
             <div class="brick-wall"></div>
             <div class="dumpster"></div>
             <div class="graffiti">NO SNITCHIN</div>
-            <div class="asphalt"></div>
+            <div class="asphalt fp-ground"></div>
           </div>
 
           <!-- HANDBALL COURT -->
@@ -85,49 +88,42 @@
               <span class="court-tag">HANDBALL</span>
             </div>
             <div class="chain-fence"></div>
-            <div class="court-floor"></div>
+            <div class="court-floor fp-ground"></div>
           </div>
 
-          <!-- CROWD — PASS (left) -->
+          <!-- REALISTIC CROWD — PASS (left) -->
           <div class="crowd crowd-pass" id="crowd-pass">
-            <div class="person p1"><div class="body"></div><div class="head"></div></div>
-            <div class="person p2"><div class="body"></div><div class="head"></div></div>
-            <div class="person p3"><div class="body"></div><div class="head"></div></div>
-            <div class="person p4"><div class="body"></div><div class="head"></div></div>
+            <figure class="npc n1"><img src="/img/npc-1.jpg" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n2"><img src="/img/npc-2.jpg" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n3"><img src="/img/npc-3.jpg" alt="" /><span class="npc-shadow"></span></figure>
             <div class="yell-stack" id="yells-pass"></div>
             <div class="side-label">PASS</div>
           </div>
 
-          <!-- CROWD — DON'T (right) -->
+          <!-- REALISTIC CROWD — DON'T (right) -->
           <div class="crowd crowd-dont" id="crowd-dont">
-            <div class="person p1"><div class="body"></div><div class="head"></div></div>
-            <div class="person p2"><div class="body"></div><div class="head"></div></div>
-            <div class="person p3"><div class="body"></div><div class="head"></div></div>
-            <div class="person p4"><div class="body"></div><div class="head"></div></div>
+            <figure class="npc n1"><img src="/img/npc-4.jpg" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n2"><img src="/img/npc-5.jpg" alt="" /><span class="npc-shadow"></span></figure>
+            <figure class="npc n3"><img src="/img/npc-6.jpg" alt="" /><span class="npc-shadow"></span></figure>
             <div class="yell-stack" id="yells-dont"></div>
             <div class="side-label">DON'T</div>
           </div>
 
-          <div class="point-banner" id="point-banner"><span>COME OUT</span></div>
-          <div class="message" id="game-message">Waiting…</div>
+          <div class="hud-center">
+            <div class="point-banner" id="point-banner"><span>COME OUT</span></div>
+            <div class="message" id="game-message">Waiting…</div>
+          </div>
 
-          <!-- SHOOTER HAND + DICE -->
-          <div class="throw-stage" id="throw-stage">
-            <div class="shooter-arm" id="shooter-arm">
-              <div class="forearm"></div>
-              <div class="hand">
-                <div class="palm"></div>
-                <div class="finger f1"></div>
-                <div class="finger f2"></div>
-                <div class="finger f3"></div>
-                <div class="finger f4"></div>
-                <div class="thumb"></div>
-              </div>
-            </div>
-            <div class="dice-stage" id="dice-stage">
-              <div class="die" id="die1" data-face="5"></div>
-              <div class="die" id="die2" data-face="2"></div>
-            </div>
+          <!-- Dice land in the circle on the ground -->
+          <div class="ground-circle" aria-hidden="true"></div>
+          <div class="dice-stage" id="dice-stage">
+            <div class="die" id="die1" data-face="5"></div>
+            <div class="die" id="die2" data-face="2"></div>
+          </div>
+
+          <!-- First-person hands overlay -->
+          <div class="fp-hands" id="fp-hands">
+            <img src="/img/fp-hands.jpg" alt="" class="fp-hands-img" id="fp-hands-img" />
           </div>
 
           <div class="history" id="roll-history"></div>

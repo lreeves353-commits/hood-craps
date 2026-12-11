@@ -128,16 +128,16 @@ function renderDie(el, n) {
 }
 
 function animateThrow(d1, d2) {
-  const arm = $("#shooter-arm");
+  const hands = $("#fp-hands");
   const die1 = $("#die1");
   const die2 = $("#die2");
 
-  arm.classList.remove("throwing");
+  hands?.classList.remove("throwing");
   die1.classList.remove("rolling", "flying");
   die2.classList.remove("rolling", "flying");
-  void arm.offsetWidth;
+  void hands?.offsetWidth;
 
-  arm.classList.add("throwing");
+  hands?.classList.add("throwing");
   die1.classList.add("flying", "rolling");
   die2.classList.add("flying", "rolling");
 
@@ -150,7 +150,7 @@ function animateThrow(d1, d2) {
     clearInterval(scramble);
     renderDie(die1, d1);
     renderDie(die2, d2);
-    arm.classList.remove("throwing");
+    hands?.classList.remove("throwing");
     die1.classList.remove("flying", "rolling");
     die2.classList.remove("flying", "rolling");
   }, 950);
