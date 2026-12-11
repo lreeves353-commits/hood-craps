@@ -1,4 +1,9 @@
-const socket = io();
+const socket = io({
+  transports: ["polling", "websocket"],
+  upgrade: true,
+  reconnection: true,
+  reconnectionAttempts: 20,
+});
 
 let myId = null;
 let state = null;
@@ -156,11 +161,19 @@ function joinByTable(code) {
 }
 
 function refreshOnlineFromApi() {
-  if (!landing.classList.contains("active")) return;
-  fetch("/api/online")
-    .then((r) => r.json())
+  if (!landing?.classList.contains("active")) return;
+  fetch(`/api/online?t=${Date.now()}`, { cache: "no-store" })
+    .then((r) => {
+      if (!r.ok) throw new Error(`online ${r.status}`);
+      return r.json();
+    })
     .then((data) => renderOnline(data))
-    .catch(() => {});
+    .catch(() => {
+      const list = $("#online-list");
+      if (list && list.textContent.includes("Connecting")) {
+        list.innerHTML = `<p class="online-empty">Can't reach the lobby yet — retrying…</p>`;
+      }
+    });
 }
 
 function renderOnline(payload) {
