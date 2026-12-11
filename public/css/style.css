@@ -188,16 +188,28 @@ body {
   position: relative;
   z-index: 2;
   margin: 1.5rem auto 0;
-  width: min(100%, 420px);
+  width: min(100%, 460px);
   text-align: left;
-  background: rgba(6, 3, 4, 0.9);
-  border: 1px solid rgba(255, 107, 44, 0.45);
+  background: rgba(6, 3, 4, 0.92);
+  border: 2px solid rgba(255, 229, 102, 0.45);
   padding: 1rem 1.05rem 1.1rem;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 0 28px rgba(255, 107, 44, 0.2), 0 16px 40px rgba(0, 0, 0, 0.45);
 }
 
 .online-board.hidden {
   display: none;
+}
+
+.online-table.can-join {
+  border-color: rgba(125, 255, 176, 0.45);
+  cursor: pointer;
+}
+
+.btn-join-table {
+  width: 100%;
+  margin-top: 0.65rem;
+  padding: 0.65rem 0.85rem;
+  font-size: 0.92rem;
 }
 
 .online-head {

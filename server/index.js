@@ -144,10 +144,31 @@ io.on("connection", (socket) => {
     broadcastOnline();
   });
 
-  /** Join whoever that player is sitting with — no table code needed. */
-  socket.on("join-player", ({ playerId, name }, cb) => {
+  function sitAtTable(code, name, cb) {
     const clean = String(name || "").trim();
     if (clean.length < 1) return cb?.({ error: "Enter your street name first." });
+    const room = rooms.get(code);
+    if (!room) return cb?.({ error: "Table closed." });
+    if (room.phase !== "lobby") {
+      return cb?.({ error: "Their game already started — wait for the next lobby." });
+    }
+    if (socketRoom.get(socket.id) === code) {
+      return cb?.({ ok: true, playerId: socket.id, code, alreadyIn: true });
+    }
+
+    const result = addPlayer(room, socket.id, clean);
+    if (result.error) return cb?.({ error: result.error });
+
+    socket.join(code);
+    socketRoom.set(socket.id, code);
+    presence.set(socket.id, { name: clean });
+    cb?.({ ok: true, playerId: socket.id, code });
+    emitRoom(code);
+    broadcastOnline();
+  }
+
+  /** Join whoever that player is sitting with — no table code needed. */
+  socket.on("join-player", ({ playerId, name }, cb) => {
     const targetId = String(playerId || "");
     if (!targetId) return cb?.({ error: "No player selected." });
     if (targetId === socket.id) return cb?.({ error: "That's you." });
@@ -160,24 +181,16 @@ io.on("connection", (socket) => {
       }
     }
     if (!foundCode) {
-      return cb?.({ error: "That hustler isn't at an open table." });
+      return cb?.({ error: "That hustler isn't at an open table yet." });
     }
+    sitAtTable(foundCode, name, cb);
+  });
 
-    const room = rooms.get(foundCode);
-    if (!room) return cb?.({ error: "Table closed." });
-    if (room.phase !== "lobby") {
-      return cb?.({ error: "Their game already started." });
-    }
-
-    const result = addPlayer(room, socket.id, clean);
-    if (result.error) return cb?.({ error: result.error });
-
-    socket.join(foundCode);
-    socketRoom.set(socket.id, foundCode);
-    presence.set(socket.id, { name: clean });
-    cb?.({ ok: true, playerId: socket.id, code: foundCode });
-    emitRoom(foundCode);
-    broadcastOnline();
+  /** Join an open table by code from the online board. */
+  socket.on("join-table", ({ code, name }, cb) => {
+    const cleanCode = String(code || "").trim().toUpperCase();
+    if (!cleanCode) return cb?.({ error: "No table selected." });
+    sitAtTable(cleanCode, name, cb);
   });
 
   socket.on("start", (cb) => {

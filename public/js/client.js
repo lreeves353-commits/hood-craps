@@ -125,17 +125,42 @@ formJoin.addEventListener("submit", (e) => {
   });
 });
 
-function joinByPlayer(playerId) {
+function requireName() {
   const name = streetName();
   if (!name) {
     landingName?.focus();
-    return toast("Enter your street name first.");
+    toast("Enter your street name first.");
+    return null;
   }
+  return name;
+}
+
+function joinByPlayer(playerId) {
+  const name = requireName();
+  if (!name) return;
   socket.emit("join-player", { playerId, name }, (res) => {
     if (res?.error) return toast(res.error);
     myId = res.playerId;
     enterGame();
   });
+}
+
+function joinByTable(code) {
+  const name = requireName();
+  if (!name) return;
+  socket.emit("join-table", { code, name }, (res) => {
+    if (res?.error) return toast(res.error);
+    myId = res.playerId;
+    enterGame();
+  });
+}
+
+function refreshOnlineFromApi() {
+  if (!landing.classList.contains("active")) return;
+  fetch("/api/online")
+    .then((r) => r.json())
+    .then((data) => renderOnline(data))
+    .catch(() => {});
 }
 
 function renderOnline(payload) {
@@ -146,6 +171,7 @@ function renderOnline(payload) {
 
   const tables = online.tables || [];
   const idle = online.idle || [];
+  const openTables = tables.filter((t) => t.joinable);
   const people =
     typeof online.connected === "number"
       ? online.connected
@@ -153,17 +179,27 @@ function renderOnline(payload) {
   if (countEl) countEl.textContent = String(people);
 
   if (!tables.length && !idle.length) {
-    list.innerHTML = `<p class="online-empty">Nobody on the block yet. Type your name, then Create Table.</p>`;
+    list.innerHTML = `<p class="online-empty">Nobody online yet. Type your name → Create Table so others can click Join.</p>`;
     return;
   }
 
   let html = "";
+
+  if (openTables.length) {
+    html += `<div class="online-idle-label">Open tables — click Join</div>`;
+  } else if (tables.length) {
+    html += `<div class="online-idle-label">Tables in progress</div>`;
+  } else {
+    html += `<p class="online-empty">People are here, but no open table yet. Create one so they can join you.</p>`;
+  }
+
   for (const table of tables) {
     const spotLabel = table.spot === "court" ? "Handball court" : "7‑Eleven";
+    const names = table.players.map((p) => p.name).join(", ");
     const status = table.joinable
-      ? `<span class="joinable">Open · click a player to join</span>`
+      ? `<span class="joinable">Open</span>`
       : `<span class="locked">In game</span>`;
-    html += `<div class="online-table ${table.joinable ? "" : "in-game"}">
+    html += `<div class="online-table ${table.joinable ? "can-join" : "in-game"}" ${table.joinable ? `data-join-table="${table.code}"` : ""}>
       <div class="online-table-meta">
         <span>${escapeHtml(spotLabel)} · ${table.players.length} up</span>
         ${status}
@@ -174,23 +210,27 @@ function renderOnline(payload) {
       const disabled = !table.joinable || isMe ? "disabled" : "";
       const host = p.isHost ? `<span class="tag">Host</span>` : "";
       const you = isMe ? `<span class="tag">You</span>` : "";
-      html += `<button type="button" class="online-player" style="--pc:${p.color || "var(--neon-orange)"}" data-join-player="${p.id}" ${disabled} title="${table.joinable && !isMe ? "Join this table" : ""}">
+      html += `<button type="button" class="online-player" style="--pc:${p.color || "var(--neon-orange)"}" data-join-player="${p.id}" ${disabled}>
         <span class="dot" aria-hidden="true"></span>
         ${escapeHtml(p.name)}
         ${host}${you}
       </button>`;
     }
-    html += `</div></div>`;
+    html += `</div>`;
+    if (table.joinable) {
+      html += `<button type="button" class="btn btn-neon btn-join-table" data-join-table="${table.code}">Join ${escapeHtml(names)}</button>`;
+    }
+    html += `</div>`;
   }
 
   if (idle.length) {
     html += `<div class="online-idle">
-      <div class="online-idle-label">On the landing · not at a table</div>
+      <div class="online-idle-label">Online · not at a table yet</div>
       <div class="online-players">`;
     for (const p of idle) {
       const isMe = p.id === socket.id;
       const label = isMe ? `${p.name} (you)` : p.name;
-      html += `<button type="button" class="online-player" disabled title="${isMe ? "That's you" : "Not at a table yet"}">
+      html += `<button type="button" class="online-player" disabled title="${isMe ? "That's you" : "Waiting — they need to create or join a table"}">
         <span class="dot" aria-hidden="true"></span>
         ${escapeHtml(label)}
       </button>`;
@@ -200,7 +240,16 @@ function renderOnline(payload) {
 
   list.innerHTML = html;
   list.querySelectorAll("[data-join-player]").forEach((btn) => {
-    btn.addEventListener("click", () => joinByPlayer(btn.dataset.joinPlayer));
+    btn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      joinByPlayer(btn.dataset.joinPlayer);
+    });
+  });
+  list.querySelectorAll("[data-join-table]").forEach((el) => {
+    el.addEventListener("click", (e) => {
+      e.stopPropagation();
+      joinByTable(el.dataset.joinTable);
+    });
   });
 }
 
@@ -213,10 +262,20 @@ socket.on("online", (payload) => {
   if (landing.classList.contains("active")) renderOnline(payload);
 });
 
+socket.on("connect", () => {
+  publishPresence();
+  socket.emit("online-list", (res) => {
+    if (res?.ok) renderOnline(res);
+  });
+  refreshOnlineFromApi();
+});
+
 publishPresence();
 socket.emit("online-list", (res) => {
   if (res?.ok) renderOnline(res);
 });
+refreshOnlineFromApi();
+setInterval(refreshOnlineFromApi, 2500);
 
 socket.on("state", (s) => {
   state = s;
