@@ -302,6 +302,9 @@ socket.on("state", (s) => {
 
 socket.on("dice", (roll) => {
   rolling = true;
+  // Keep the result readable — don't let the status chip sit on the wall dice
+  const msg = $("#game-message");
+  if (msg) msg.textContent = "";
   animateThrow(roll.d1, roll.d2);
   setTimeout(() => {
     rolling = false;
@@ -574,10 +577,8 @@ function renderControls() {
                 <small>Blue wall · fence</small>
               </button>
             </div>
-            <button type="button" class="btn btn-neon" id="btn-start" ${state.players.length < 2 ? "disabled" : ""}>Start Game</button>
-            <p class="status-line">Need 2+ players · pick the spot</p>`
-          : `<p class="status-line">Spot: <strong style="color:var(--neon-yellow)">${spot === "brick" ? "Back of 7‑Eleven" : "Handball Court"}</strong></p>
-             <p class="status-line">Waiting on host to start…</p>`
+            <button type="button" class="btn btn-neon" id="btn-start" ${state.players.length < 2 ? "disabled" : ""}>Start Game</button>`
+          : `<p class="status-line">Waiting on host…</p>`
       }`;
 
     box.querySelectorAll("[data-spot]").forEach((btn) => {
@@ -630,25 +631,21 @@ function renderControls() {
         <input type="number" id="bet-amt" min="${state.minBet}" max="${me.bankroll}" value="${Math.min(100, me.bankroll)}" />
       </div>
       <div class="bet-row">
-        <button type="button" class="btn btn-pass" id="btn-pass">Pass Line</button>
-        <button type="button" class="btn btn-dont" id="btn-dont">Don't Pass</button>
-      </div>
-      <p class="status-line">Pass = left crowd · Don't = right crowd</p>`;
+        <button type="button" class="btn btn-pass" id="btn-pass">Pass</button>
+        <button type="button" class="btn btn-dont" id="btn-dont">Don't</button>
+      </div>`;
   } else if (me?.bet) {
-    const side = me.bet.side === "pass" ? "Pass Line" : "Don't Pass";
-    html += `<p class="status-line">You're on ${side} for ${money(me.bet.amount)}</p>`;
+    const side = me.bet.side === "pass" ? "Pass" : "Don't";
+    html += `<p class="status-line on-bet">On ${side} · ${money(me.bet.amount)}</p>`;
   } else if (me && me.bankroll < state.minBet) {
-    html += `<p class="status-line">You're broke — watch the block</p>`;
+    html += `<p class="status-line">Broke — watching</p>`;
   }
 
   if (isShooter) {
     html += `
       <button type="button" class="btn btn-roll" id="btn-roll" ${canRoll ? "" : "disabled"}>
-        Throw the Dice
-      </button>
-      ${canRoll ? "" : `<p class="status-line">Waiting for all bets…</p>`}`;
-  } else if (state.phase === "betting") {
-    html += `<p class="status-line">${escapeHtml(state.players.find((p) => p.isShooter)?.name || "Shooter")} got the dice</p>`;
+        ${canRoll ? "Throw the Dice" : "Waiting on bets…"}
+      </button>`;
   }
 
   box.innerHTML = html;
