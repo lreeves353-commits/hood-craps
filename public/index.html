@@ -129,16 +129,21 @@
             <div class="message" id="game-message">Waiting…</div>
           </div>
 
-          <!-- Dice land in the circle on the ground -->
+          <!-- Throw line toward the wall + landing pad at the base -->
+          <div class="wall-hit" id="wall-hit" aria-hidden="true"></div>
           <div class="ground-circle" aria-hidden="true"></div>
           <div class="dice-stage" id="dice-stage">
             <div class="die" id="die1" data-face="5"></div>
             <div class="die" id="die2" data-face="2"></div>
           </div>
 
-          <!-- First-person hands overlay -->
+          <!-- First-person hands — dice leave the palms into the wall -->
           <div class="fp-hands" id="fp-hands">
             <img src="/img/fp-hands.jpg" alt="" class="fp-hands-img" id="fp-hands-img" />
+            <div class="palm-dice" aria-hidden="true">
+              <span class="palm-die palm-l"></span>
+              <span class="palm-die palm-r"></span>
+            </div>
           </div>
 
           <div class="history" id="roll-history"></div>

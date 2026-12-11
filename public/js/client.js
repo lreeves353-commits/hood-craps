@@ -301,7 +301,7 @@ socket.on("dice", (roll) => {
   setTimeout(() => {
     rolling = false;
     yellForRoll(roll);
-  }, 1100);
+  }, 1450);
 });
 
 socket.on("finished", ({ winner }) => {
@@ -334,17 +334,21 @@ function renderDie(el, n) {
 function animateThrow(d1, d2) {
   const hands = $("#fp-hands");
   const stage = $("#dice-stage");
+  const street = $("#street");
+  const hit = $("#wall-hit");
   const die1 = $("#die1");
   const die2 = $("#die2");
 
-  hands?.classList.remove("throwing");
-  stage?.classList.remove("throwing");
+  hands?.classList.remove("throwing", "released");
+  stage?.classList.remove("throwing", "impact", "settle");
+  street?.classList.remove("wall-shake");
+  hit?.classList.remove("flash");
   die1.classList.remove("rolling", "flying");
   die2.classList.remove("rolling", "flying");
   void hands?.offsetWidth;
   void stage?.offsetWidth;
 
-  // Hands wind up → snap; dice leave the palms and land in the circle
+  // Wind-up in the palms → snap release → dice slam the wall → bounce settle
   hands?.classList.add("throwing");
   stage?.classList.add("throwing");
   die1.classList.add("flying", "rolling");
@@ -353,17 +357,33 @@ function animateThrow(d1, d2) {
   const scramble = setInterval(() => {
     renderDie(die1, 1 + Math.floor(Math.random() * 6));
     renderDie(die2, 1 + Math.floor(Math.random() * 6));
-  }, 65);
+  }, 55);
+
+  setTimeout(() => {
+    hands?.classList.add("released");
+  }, 320);
+
+  setTimeout(() => {
+    stage?.classList.add("impact");
+    street?.classList.add("wall-shake");
+    hit?.classList.add("flash");
+  }, 620);
+
+  setTimeout(() => {
+    stage?.classList.add("settle");
+  }, 780);
 
   setTimeout(() => {
     clearInterval(scramble);
     renderDie(die1, d1);
     renderDie(die2, d2);
-    hands?.classList.remove("throwing");
-    stage?.classList.remove("throwing");
+    hands?.classList.remove("throwing", "released");
+    stage?.classList.remove("throwing", "impact", "settle");
+    street?.classList.remove("wall-shake");
+    hit?.classList.remove("flash");
     die1.classList.remove("flying", "rolling");
     die2.classList.remove("flying", "rolling");
-  }, 1050);
+  }, 1400);
 }
 
 function spawnYell(side, text) {
