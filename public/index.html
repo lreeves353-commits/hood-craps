@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HOOD CRAPS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/css/style.css" />
+  </head>
+  <body>
+    <div class="sky" aria-hidden="true"></div>
+    <div class="palm palm-l" aria-hidden="true"></div>
+    <div class="palm palm-r" aria-hidden="true"></div>
+    <div class="neon-grid" aria-hidden="true"></div>
+
+    <!-- LANDING -->
+    <section id="screen-landing" class="screen active">
+      <div class="hero">
+        <p class="eyebrow">Leonida nights · street rules</p>
+        <h1 class="brand">
+          <span class="brand-hood">HOOD</span>
+          <span class="brand-craps">CRAPS</span>
+        </h1>
+        <p class="tagline">Two dice. Your bankroll. Clean the block.</p>
+        <div class="hero-actions">
+          <button type="button" class="btn btn-neon" id="btn-show-create">Create Table</button>
+          <button type="button" class="btn btn-ghost" id="btn-show-join">Join Table</button>
+        </div>
+      </div>
+
+      <form id="form-create" class="panel panel-form hidden" autocomplete="off">
+        <h2>Open a table</h2>
+        <label>
+          Street name
+          <input id="create-name" maxlength="16" placeholder="e.g. Ghost" required />
+        </label>
+        <button type="submit" class="btn btn-neon">Start Hustling</button>
+        <button type="button" class="btn btn-ghost btn-back" data-back>Back</button>
+      </form>
+
+      <form id="form-join" class="panel panel-form hidden" autocomplete="off">
+        <h2>Pull up</h2>
+        <label>
+          Street name
+          <input id="join-name" maxlength="16" placeholder="e.g. Juice" required />
+        </label>
+        <label>
+          Table code
+          <input id="join-code" maxlength="4" placeholder="XXXX" required class="code-input" />
+        </label>
+        <button type="submit" class="btn btn-neon">Join</button>
+        <button type="button" class="btn btn-ghost btn-back" data-back>Back</button>
+      </form>
+    </section>
+
+    <!-- LOBBY / GAME -->
+    <section id="screen-game" class="screen">
+      <header class="topbar">
+        <div class="brand-mini">HOOD <em>CRAPS</em></div>
+        <div class="table-code">Table <span id="room-code">----</span></div>
+        <div class="round-pill" id="round-label">Lobby</div>
+      </header>
+
+      <div class="layout">
+        <aside class="players-rail" id="players-rail"></aside>
+
+        <main class="felt">
+          <div class="felt-glow"></div>
+          <div class="point-banner" id="point-banner">
+            <span>COME OUT</span>
+          </div>
+
+          <div class="message" id="game-message">Waiting…</div>
+
+          <div class="dice-stage" id="dice-stage">
+            <div class="die" id="die1" data-face="1">
+              <span class="pip"></span>
+            </div>
+            <div class="die" id="die2" data-face="1">
+              <span class="pip"></span>
+            </div>
+          </div>
+
+          <div class="history" id="roll-history"></div>
+
+          <div class="controls" id="controls">
+            <!-- filled by client -->
+          </div>
+        </main>
+      </div>
+    </section>
+
+    <div id="toast" class="toast hidden"></div>
+    <div id="winner-overlay" class="overlay hidden">
+      <div class="overlay-card">
+        <p class="eyebrow">Winner takes all</p>
+        <h2 id="winner-name">—</h2>
+        <button type="button" class="btn btn-neon" id="btn-rematch">Rematch</button>
+      </div>
+    </div>
+
+    <script src="/socket.io/socket.io.js"></script>
+    <script type="module" src="/js/client.js"></script>
+  </body>
+</html>

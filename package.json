@@ -1,0 +1,14 @@
+{
+  "name": "hood-craps",
+  "version": "1.0.0",
+  "description": "Multiplayer hood craps — GTA 6 Vice City vibes",
+  "type": "module",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}

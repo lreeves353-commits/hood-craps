@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: hood-craps
+    runtime: docker
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: "production"
