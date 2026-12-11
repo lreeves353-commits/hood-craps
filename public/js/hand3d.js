@@ -118,7 +118,9 @@ function drawLoop() {
   if (throwing && video && !video.paused) {
     if (!released && video.currentTime >= RELEASE_AT) {
       released = true;
-      onRelease?.();
+      const cb = onRelease;
+      onRelease = null; // one-shot — never re-fire mid/post throw
+      cb?.();
     }
     if (video.ended || video.currentTime >= Math.min(video.duration - 0.05, REST_AT + 0.35)) {
       throwing = false;
@@ -129,6 +131,7 @@ function drawLoop() {
         /* ignore */
       }
       released = false;
+      onRelease = null;
     }
   }
   compositeFrame();

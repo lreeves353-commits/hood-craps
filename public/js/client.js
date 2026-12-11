@@ -398,7 +398,24 @@ function animateThrow(d1, d2, onDone) {
   };
 
   // Flight timeline starts when the 3D hand actually opens (not a fixed clock)
+  let launched = false;
+  const stopScramble = () => {
+    if (scrambleTimer != null) {
+      clearInterval(scrambleTimer);
+      scrambleTimer = null;
+    }
+  };
+  const lockFaces = () => {
+    stopScramble();
+    renderDie(die1, d1);
+    renderDie(die2, d2);
+  };
+
   const launchDice = () => {
+    // One release per throw — a double-fire used to orphan scramble intervals
+    if (launched) return;
+    launched = true;
+
     hands?.classList.add("released");
     stage?.classList.add("throwing");
     die1.classList.remove("hidden-die");
@@ -407,6 +424,7 @@ function animateThrow(d1, d2, onDone) {
     die2.classList.add("flying", "rolling");
 
     // Scramble only while dice are in flight — never after settle
+    stopScramble();
     scrambleTimer = setInterval(() => {
       renderDie(die1, 1 + Math.floor(Math.random() * 6));
       renderDie(die2, 1 + Math.floor(Math.random() * 6));
@@ -422,16 +440,19 @@ function animateThrow(d1, d2, onDone) {
       }, 320)
     );
 
-    track(setTimeout(() => stage?.classList.add("settle"), 480));
+    // Lock faces as soon as they settle — don't keep scrambling through cleanup
+    track(
+      setTimeout(() => {
+        stage?.classList.add("settle");
+        lockFaces();
+        die1.classList.remove("rolling");
+        die2.classList.remove("rolling");
+      }, 480)
+    );
 
     track(
       setTimeout(() => {
-        if (scrambleTimer != null) {
-          clearInterval(scrambleTimer);
-          scrambleTimer = null;
-        }
-        renderDie(die1, d1);
-        renderDie(die2, d2);
+        lockFaces();
         hands?.classList.remove("throwing", "released", "follow");
         stage?.classList.remove("throwing", "impact", "settle");
         street?.classList.remove("wall-shake");
