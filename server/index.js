@@ -23,6 +23,10 @@ const io = new Server(httpServer);
 const rooms = new Map(); // code -> room
 const socketRoom = new Map(); // socketId -> code
 const presence = new Map(); // socketId -> { name }
+const streetChat = []; // last N street (lobby) messages
+const tableChat = new Map(); // code -> messages[]
+const CHAT_KEEP = 50;
+const CHAT_MAX_LEN = 160;
 
 app.use(express.static(join(__dirname, "../public")));
 
@@ -34,6 +38,27 @@ function emitRoom(code) {
   const room = rooms.get(code);
   if (!room) return;
   io.to(code).emit("state", publicState(room));
+}
+
+function pushChat(list, msg) {
+  list.push(msg);
+  while (list.length > CHAT_KEEP) list.shift();
+}
+
+function tableMessages(code) {
+  if (!tableChat.has(code)) tableChat.set(code, []);
+  return tableChat.get(code);
+}
+
+function displayName(socketId) {
+  const code = socketRoom.get(socketId);
+  if (code) {
+    const room = rooms.get(code);
+    const p = room?.players.find((x) => x.id === socketId);
+    if (p?.name) return p.name;
+  }
+  const fromPresence = String(presence.get(socketId)?.name || "").trim();
+  return fromPresence || "Hustler";
 }
 
 /** Socket.IO may pass a payload object where we expect only an ack. */
@@ -106,6 +131,7 @@ io.on("connection", (socket) => {
   presence.set(socket.id, { name: "" });
   // Push to every client immediately — not just the newcomer
   broadcastOnline();
+  socket.emit("chat-history", { scope: "street", messages: streetChat });
 
   socket.on("presence", ({ name }, cb) => {
     const clean = String(name || "").trim().slice(0, 16);
@@ -116,6 +142,48 @@ io.on("connection", (socket) => {
 
   socket.on("online-list", (cb) => {
     cb?.({ ok: true, ...buildOnlinePayload() });
+  });
+
+  socket.on("chat-history", (cb) => {
+    const code = socketRoom.get(socket.id);
+    if (code && rooms.has(code)) {
+      return ack(cb, {
+        ok: true,
+        scope: "table",
+        code,
+        messages: tableMessages(code),
+      });
+    }
+    ack(cb, { ok: true, scope: "street", messages: streetChat });
+  });
+
+  /** Street talk (lobby) or table talk (in-game) — same event, scoped by room. */
+  socket.on("chat", ({ text } = {}, cb) => {
+    const clean = String(text || "")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, CHAT_MAX_LEN);
+    if (!clean) return ack(cb, { error: "Type something first." });
+
+    const code = socketRoom.get(socket.id);
+    const msg = {
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      fromId: socket.id,
+      from: displayName(socket.id),
+      text: clean,
+      at: Date.now(),
+      scope: code && rooms.has(code) ? "table" : "street",
+      code: code && rooms.has(code) ? code : null,
+    };
+
+    if (msg.scope === "table") {
+      pushChat(tableMessages(code), msg);
+      io.to(code).emit("chat", msg);
+    } else {
+      pushChat(streetChat, msg);
+      io.emit("chat", msg);
+    }
+    ack(cb, { ok: true, id: msg.id });
   });
 
   socket.on("create", ({ name }, cb) => {
@@ -130,12 +198,18 @@ io.on("connection", (socket) => {
     if (result.error) return cb?.({ error: result.error });
 
     rooms.set(code, room);
+    tableChat.set(code, []);
     socket.join(code);
     socketRoom.set(socket.id, code);
     presence.set(socket.id, { name: clean });
     cb?.({ ok: true, playerId: socket.id, code });
     emitRoom(code);
     broadcastOnline();
+    socket.emit("chat-history", {
+      scope: "table",
+      code,
+      messages: tableMessages(code),
+    });
   });
 
   socket.on("join", ({ code, name }, cb) => {
@@ -155,6 +229,11 @@ io.on("connection", (socket) => {
     cb?.({ ok: true, playerId: socket.id, code: cleanCode });
     emitRoom(cleanCode);
     broadcastOnline();
+    socket.emit("chat-history", {
+      scope: "table",
+      code: cleanCode,
+      messages: tableMessages(cleanCode),
+    });
   });
 
   function sitAtTable(code, name, cb) {
@@ -178,6 +257,11 @@ io.on("connection", (socket) => {
     cb?.({ ok: true, playerId: socket.id, code });
     emitRoom(code);
     broadcastOnline();
+    socket.emit("chat-history", {
+      scope: "table",
+      code,
+      messages: tableMessages(code),
+    });
   }
 
   /** Join whoever that player is sitting with — no table code needed. */
@@ -296,6 +380,7 @@ io.on("connection", (socket) => {
 
         if (room.players.length === 0 || room.players.every((p) => !p.connected)) {
           rooms.delete(code);
+          tableChat.delete(code);
         } else {
           emitRoom(code);
         }

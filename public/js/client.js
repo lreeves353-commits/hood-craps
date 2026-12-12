@@ -177,6 +177,124 @@ function toast(msg) {
   toast._t = setTimeout(() => toastEl.classList.add("hidden"), 3200);
 }
 
+const chatToggle = $("#chat-toggle");
+const chatPanel = $("#chat-panel");
+const chatLog = $("#chat-log");
+const chatForm = $("#chat-form");
+const chatInput = $("#chat-input");
+const chatBadge = $("#chat-badge");
+const chatScopeLabel = $("#chat-scope-label");
+const chatScopeSub = $("#chat-scope-sub");
+let chatMessages = [];
+let chatUnread = 0;
+let chatOpen = false;
+
+function chatIsTable() {
+  return Boolean(gameScreen.classList.contains("active") && state?.code);
+}
+
+function updateChatScopeUi() {
+  if (chatIsTable()) {
+    chatScopeLabel.textContent = `Table ${state.code}`;
+    chatScopeSub.textContent = "Players at this table";
+  } else {
+    chatScopeLabel.textContent = "Street talk";
+    chatScopeSub.textContent = "Everyone online";
+  }
+}
+
+function renderChatLog() {
+  if (!chatLog) return;
+  if (!chatMessages.length) {
+    chatLog.innerHTML = `<p class="chat-empty">No messages yet. Talk trash.</p>`;
+    return;
+  }
+  chatLog.innerHTML = chatMessages
+    .map((m) => {
+      const mine = m.fromId === myId ? "mine" : "";
+      return `<div class="chat-bubble ${mine}">
+        <span class="who">${escapeHtml(m.from || "Hustler")}</span>
+        <span class="body">${escapeHtml(m.text)}</span>
+      </div>`;
+    })
+    .join("");
+  chatLog.scrollTop = chatLog.scrollHeight;
+}
+
+function setChatOpen(open) {
+  chatOpen = open;
+  chatPanel?.classList.toggle("hidden", !open);
+  chatToggle?.setAttribute("aria-expanded", open ? "true" : "false");
+  if (open) {
+    chatUnread = 0;
+    chatBadge?.classList.add("hidden");
+    if (chatBadge) chatBadge.textContent = "0";
+    updateChatScopeUi();
+    renderChatLog();
+    chatInput?.focus();
+  }
+}
+
+function bumpChatUnread() {
+  if (chatOpen) return;
+  chatUnread += 1;
+  if (chatBadge) {
+    chatBadge.textContent = chatUnread > 9 ? "9+" : String(chatUnread);
+    chatBadge.classList.remove("hidden");
+  }
+}
+
+function applyChatHistory(payload) {
+  const wantTable = chatIsTable();
+  if (wantTable && payload?.scope !== "table") return;
+  if (!wantTable && payload?.scope !== "street") return;
+  if (wantTable && payload?.code && state?.code && payload.code !== state.code) return;
+  chatMessages = Array.isArray(payload?.messages) ? [...payload.messages] : [];
+  renderChatLog();
+  updateChatScopeUi();
+}
+
+function requestChatHistory() {
+  socket.emit("chat-history", (res) => {
+    if (res?.ok) applyChatHistory(res);
+  });
+}
+
+chatToggle?.addEventListener("click", () => setChatOpen(!chatOpen));
+$("#chat-close")?.addEventListener("click", () => setChatOpen(false));
+
+chatForm?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const text = chatInput?.value.trim() || "";
+  if (!text) return;
+  if (!streetName() && !chatIsTable()) {
+    toast("Put your street name in first.");
+    landingName?.focus();
+    return;
+  }
+  publishPresence();
+  chatInput.value = "";
+  socket.emit("chat", { text }, (res) => {
+    if (res?.error) toast(res.error);
+  });
+});
+
+socket.on("chat-history", (payload) => applyChatHistory(payload));
+
+socket.on("chat", (msg) => {
+  if (!msg?.text) return;
+  const wantTable = chatIsTable();
+  if (wantTable) {
+    if (msg.scope !== "table" || (state?.code && msg.code && msg.code !== state.code)) return;
+  } else if (msg.scope !== "street") {
+    return;
+  }
+  chatMessages.push(msg);
+  while (chatMessages.length > 50) chatMessages.shift();
+  if (chatOpen) renderChatLog();
+  else bumpChatUnread();
+});
+
 function showLanding() {
   landing.classList.add("active");
   gameScreen.classList.remove("active");
@@ -185,6 +303,10 @@ function showLanding() {
   $(".hero").classList.remove("hidden");
   $("#online-board")?.classList.remove("hidden");
   publishPresence();
+  chatMessages = [];
+  renderChatLog();
+  updateChatScopeUi();
+  requestChatHistory();
   socket.emit("online-list", (res) => {
     if (res?.ok) renderOnline(res);
   });
@@ -375,6 +497,10 @@ function renderOnline(payload) {
 function enterGame() {
   landing.classList.remove("active");
   gameScreen.classList.add("active");
+  chatMessages = [];
+  renderChatLog();
+  updateChatScopeUi();
+  requestChatHistory();
   // Boot the 3D hand once the game view is visible so the canvas has size
   requestAnimationFrame(() => ensureHand3d());
 }
@@ -394,11 +520,14 @@ socket.on("connect", () => {
     if (res?.ok && onlineBoardVisible()) renderOnline(res);
   });
   refreshOnlineFromApi();
+  requestChatHistory();
+  updateChatScopeUi();
 });
 
 socket.on("reconnect", () => {
   publishPresence();
   refreshOnlineFromApi();
+  requestChatHistory();
 });
 
 publishPresence();

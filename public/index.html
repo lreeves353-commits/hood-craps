@@ -167,6 +167,33 @@
       </div>
     </div>
 
+    <!-- Chat: street talk on landing, table talk in-game -->
+    <div id="chat-dock" class="chat-dock">
+      <button type="button" class="chat-toggle" id="chat-toggle" aria-expanded="false">
+        Chat
+        <span class="chat-badge hidden" id="chat-badge">0</span>
+      </button>
+      <div class="chat-panel hidden" id="chat-panel" role="dialog" aria-label="Chat">
+        <div class="chat-head">
+          <div>
+            <strong id="chat-scope-label">Street talk</strong>
+            <p class="chat-sub" id="chat-scope-sub">Everyone online</p>
+          </div>
+          <button type="button" class="chat-close" id="chat-close" aria-label="Close chat">×</button>
+        </div>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+        <form class="chat-form" id="chat-form" autocomplete="off">
+          <input
+            id="chat-input"
+            maxlength="160"
+            placeholder="Say something…"
+            enterkeyhint="send"
+          />
+          <button type="submit" class="btn btn-neon chat-send">Send</button>
+        </form>
+      </div>
+    </div>
+
     <script src="/socket.io/socket.io.js"></script>
     <script type="module" src="/js/client.js"></script>
   </body>

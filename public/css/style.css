@@ -1784,6 +1784,201 @@ body {
   text-align: center;
 }
 
+/* —— Street / table chat dock —— */
+.chat-dock {
+  position: fixed;
+  right: 0.85rem;
+  bottom: 0.85rem;
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.45rem;
+  pointer-events: none;
+}
+
+.chat-dock > * {
+  pointer-events: auto;
+}
+
+.chat-toggle {
+  font-family: var(--font-ui);
+  font-size: 0.85rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: rgba(12, 8, 10, 0.92);
+  border: 1px solid rgba(255, 107, 44, 0.55);
+  border-radius: 999px;
+  padding: 0.55rem 0.95rem;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.chat-toggle:hover {
+  border-color: var(--neon-orange);
+}
+
+.chat-badge {
+  min-width: 1.2rem;
+  height: 1.2rem;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--neon-orange);
+  color: #1a0a08;
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-grid;
+  place-items: center;
+}
+
+.chat-panel {
+  width: min(92vw, 340px);
+  height: min(48dvh, 380px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(12, 8, 10, 0.94);
+  border: 1px solid rgba(245, 230, 211, 0.22);
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(12px);
+}
+
+.chat-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.7rem 0.85rem;
+  border-bottom: 1px solid rgba(245, 230, 211, 0.12);
+}
+
+.chat-head strong {
+  font-family: var(--font-ui);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--neon-yellow);
+}
+
+.chat-sub {
+  font-size: 0.72rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+}
+
+.chat-close {
+  border: none;
+  background: transparent;
+  color: var(--cream);
+  font-size: 1.35rem;
+  line-height: 1;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.chat-close:hover {
+  opacity: 1;
+}
+
+.chat-log {
+  flex: 1;
+  overflow-y: auto;
+  padding: 0.65rem 0.85rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.chat-empty {
+  color: var(--muted);
+  font-size: 0.8rem;
+  text-align: center;
+  margin: auto;
+  padding: 1rem;
+}
+
+.chat-bubble {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  max-width: 92%;
+}
+
+.chat-bubble.mine {
+  align-self: flex-end;
+  text-align: right;
+}
+
+.chat-bubble .who {
+  font-family: var(--font-ui);
+  font-size: 0.68rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--neon-orange);
+}
+
+.chat-bubble.mine .who {
+  color: var(--pass);
+}
+
+.chat-bubble .body {
+  font-size: 0.88rem;
+  line-height: 1.35;
+  color: var(--cream);
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(245, 230, 211, 0.12);
+  border-radius: 10px;
+  padding: 0.4rem 0.55rem;
+  word-break: break-word;
+}
+
+.chat-form {
+  display: flex;
+  gap: 0.4rem;
+  padding: 0.55rem 0.65rem 0.7rem;
+  border-top: 1px solid rgba(245, 230, 211, 0.12);
+}
+
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  padding: 0.45rem 0.55rem;
+  border-radius: 8px;
+  border: 1px solid rgba(245, 230, 211, 0.22);
+  background: rgba(0, 0, 0, 0.4);
+  color: var(--cream);
+}
+
+.chat-send {
+  padding: 0.45rem 0.7rem;
+  font-size: 0.8rem;
+}
+
+@media (max-width: 640px) {
+  .chat-dock {
+    right: 0.55rem;
+    bottom: 0.55rem;
+  }
+
+  .chat-panel {
+    width: min(94vw, 320px);
+    height: min(42dvh, 320px);
+  }
+
+  /* Keep chat above compact game controls without covering the throw button fully */
+  #screen-game.active ~ .chat-dock,
+  body:has(#screen-game.active) .chat-dock {
+    bottom: max(0.55rem, env(safe-area-inset-bottom));
+  }
+}
+
 .toast {
   position: fixed;
   bottom: 1.5rem;
